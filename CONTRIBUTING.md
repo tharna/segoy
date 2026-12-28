@@ -6,7 +6,8 @@ Thanks for looking. Segoy is small and opinionated; issues and focused PRs are w
 
 - Read [`CLAUDE.md`](CLAUDE.md): it holds the hard rules for this repo, for people and agents alike.
 - For anything beyond a small fix, open an issue first with the problem and a short plan. Changes to `kit/` reach every repo that syncs it, so they need agreement before code.
-- Segoy is developed through its own pipeline: most changes start as an idea in the author's brain and arrive as a `segoy:plan` PR (Gate 1) followed by a `segoy:impl` PR (Gate 2). Outside PRs go through ordinary review.
+- Planned work is in the [milestones](https://github.com/tharna/segoy/milestones); [`docs/implementation-plan.md`](docs/implementation-plan.md) explains them.
+- New ideas go through Segoy's own pipeline: most changes start as an idea in the author's brain and arrive as a `segoy:plan` PR (Gate 1) followed by a `segoy:impl` PR (Gate 2). Outside PRs go through ordinary review.
 
 ## Rules that PRs are checked against
 

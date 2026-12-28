@@ -1,10 +1,10 @@
 # Segoy
 
-Segoy is an open-source kit that turns Claude Code + GitHub into a personal idea-to-implementation pipeline. This repo is the generic tool. It is public. A separate private "brain" repo holds everything personal. The owner's brain is called Roke, and the docs use that name for "the brain" throughout.
+Segoy is an open-source kit on Claude Code + GitHub that turns words into products: it takes captured ideas, refines and researches them, and shapes them with the owner into a product plan. A builder makes it real: an external one, or Segoy's own (`builder` in `.segoy/config.yml`, ADR-023). This repo is the generic tool. It is public. A separate private "brain" repo holds everything personal. The owner's brain is called Roke, and the docs use that name for "the brain" throughout.
 
-The Android companion app, Otak, lives in its own repo; its spec is `docs/otak-app-spec.md` and the contract between skills and the app is `docs/protocol.md`. Any change to what a skill posts (comments, PR bodies, labels) must keep that protocol valid.
+Otak captures ideas and nothing else (ADR-025). Its Android app lives in its own repo; its spec is `docs/otak-app-spec.md`. The idea studio's spec is `docs/idea-studio-spec.md`. The contract between skills and all readers of their output is `docs/protocol.md`. Any change to what a skill posts (comments, PR bodies, labels) must keep that protocol valid.
 
-Read before working: `docs/prd.md`, `docs/architecture.md`, `docs/workflows.md`, `docs/brain-design.md`. Current milestone and tasks: `docs/bootstrap-plan.md`.
+Read before working: `docs/prd.md`, `docs/architecture.md`, `docs/workflows.md`, `docs/brain-design.md`. Current milestones and tasks: `docs/implementation-plan.md` and the GitHub issues it links to. `docs/bootstrap-plan.md` is history.
 
 ## Hard rules
 
@@ -70,6 +70,8 @@ Keep skills under ~150 lines. Put long templates in sibling files and reference 
 ## How Segoy changes arrive (dogfooding)
 
 Segoy is also a Segoy project. Ideas about Segoy come in from the owner's brain as Gate 1 PRs (`segoy:plan`) adding `docs/specs/<id>-<slug>/`. After the owner merges one, `segoy-implement` builds exactly that plan and opens one `segoy:impl` PR (Gate 2) with evidence per acceptance criterion; after Gate 2, `segoy-retro` writes `docs/retros/<id>.md`. Changing `kit/` here changes every repo that syncs it, so plans that touch skills must include a fixture or dry-run step.
+
+Work already planned in `docs/implementation-plan.md` is tracked as GitHub issues with milestones here, and needs no idea in the brain. Take one issue per PR, plan first (rule 3), and close it with `Closes #<n>`.
 
 ## Definition of done for a PR here
 

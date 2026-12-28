@@ -3,11 +3,11 @@ id: protocol
 title: Segoy agent–app protocol
 state: v1
 created: 2026-11-15
-updated: 2026-11-15
+updated: 2026-12-28
 ---
-# Segoy agent–app protocol (v1)
+# Segoy protocol (v1)
 
-This is the contract between Segoy skills and anything that reads their output without parsing prose: the Otak app, `segoy doctor`, and other skills. GitHub carries all of it. There is no server.
+This is the contract between Segoy skills and anything that reads their output without parsing prose: the idea studio, the Otak app, an external builder, `segoy doctor`, and other skills. "The app" below means any of these readers. GitHub carries all of it. There is no server.
 
 - **State** lives in labels (§2).
 - **Content** lives in `segoy` blocks: JSON objects in fenced code blocks, appended to the comments and PR bodies that skills already write (§3).
@@ -35,7 +35,7 @@ Any change to what a skill posts must keep this document valid. Validate with `.
 | `answered` | Issues and PRs | The owner has answered or given a command; start the next step (ADR-016). Name configurable as `answer_label` |
 | `segoy:paused` | One open issue per repo | Automation in this repo is paused (§5) |
 
-Skills set and remove labels with the GitHub tools. Labels set by agents start no task (ADR-015). They exist for state and for Otak.
+Skills set and remove labels with the GitHub tools. Labels set by agents start no task (ADR-015). They exist for state and for the readers.
 
 ## 3. Blocks (content)
 
@@ -208,7 +208,15 @@ At the end of a weekly review PR body in the brain (`segoy:review`), followed by
 
 ### 3.10 Outlines for later milestones
 
-Kinds reserved for later milestones are listed here. Their fields are fixed in the milestone that first emits them, and the validator only checks the common fields until then. None are reserved at present.
+Kinds reserved for later milestones are listed here. Their fields are fixed in the milestone that first emits them, and the validator only checks the common fields until then.
+
+| Kind | Where | Carries | Milestone |
+|---|---|---|---|
+| `product` | End of a `segoy:product` PR body in the project repo | Idea, name, summary, number of points under *What*, open questions, assumptions, omitted private items, leak check | M7 |
+| `report` | End of a `segoy:retro` PR body from an external builder | Idea, what was finished, version, whether it is the last one (`final`), proposed rules | M7 |
+| `card` | A file in the intake repo | Source kind, product, what happened, why it matters, one `https` link, date | M13 |
+
+Reserved labels: `segoy:product` on PRs (M7), `state:proposed` on brain issues (M13).
 
 ## 4. Owner actions
 

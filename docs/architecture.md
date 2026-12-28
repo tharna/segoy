@@ -2,23 +2,25 @@
 
 > **Roke** is the author's own brain repo (private). These docs use it as the worked example; read it as "your brain", the private repo you create from `kit/brain`.
 
-Version 0.2, 2026-11-15 (updated with the M0 spike results). Read `docs/prd.md` first.
+Version 0.3, 2026-12-28 (external builder, idea studio, Otak's listeners: ADR-023 to ADR-027; parts marked *planned* are not built yet, see `implementation-plan.md`). Read `docs/prd.md` first.
 
 ## 1. Principles
 
-1. **Files are the system.** Skills, prompts, specs, plans, notes: all markdown in git. GitHub issues, labels, and PRs are the only UI and the only event source.
+1. **Files are the system.** Skills, prompts, specs, plans, notes: all markdown in git. GitHub issues, labels, and PRs are the only store and the only event source. The idea studio and the Otak app are views on them: whatever they do can be done on GitHub.
 2. **Thin triggers, fat skills.** A trigger's prompt says "run skill X on event Y". All procedure lives in a skill file so it can be tested, versioned, and run from any surface.
 3. **One repo per session.** Each agent run works in a single repository wherever possible. The one exception is promotion.
 4. **One-way, reviewed flow from private to project.** Roke content reaches a project repo only inside a promotion PR that a human merges.
 5. **Stated over inferred.** Agents propose; the user's merge makes it true.
 6. **Generic tool, personal instance.** Segoy has no personal data. Everything personal is in the brain repo and its config.
+7. **What others wrote never meets the brain.** It is read elsewhere and handed over as short, checked cards (ADR-026).
 
 ## 2. Repositories
 
 ```
 <owner>/segoy        public   the kit + its own docs; project #1
 <owner>/roke         private  the brain (instance of Segoy's brain template)
-<owner>/otak         public   Android companion app (Kotlin, backend-free); a normal project repo
+<owner>/otak         public   Android capture app (Kotlin, backend-free); a normal project repo
+<owner>/<intake>     private  optional: where Otak's listeners read what others wrote (planned, ADR-026)
 <owner>/<project>    any      one per project, scaffolded by Segoy
 ```
 
@@ -34,6 +36,7 @@ segoy/
 ├── design-system/             # exists today: tokens.json, brand book, sg- CSS components,
 │   │                          # build.py (builds dist/segoy.css, checks contrast); to add:
 │   └── dist/android/          # generated SegoyTokens.kt for Otak
+├── studio/                    # planned: the idea studio, static files (ADR-024)
 ├── kit/
 │   ├── common/                  # vendored into every repo
 │   │   └── .claude/
@@ -47,6 +50,7 @@ segoy/
 │   │   ├── .claude/settings.json
 │   │   ├── .github/workflows/segoy-ci.yml      # leak check + basic checks
 │   │   └── docs/{specs,retros}/.gitkeep
+│   ├── intake/                  # planned: template for the intake repo (ADR-026)
 │   └── brain/                   # template for a brain repo
 │       ├── CLAUDE.md            # the brain schema (see brain-design)
 │       ├── .claude/skills/{capture,triage,spec,plan,promote,
@@ -82,8 +86,11 @@ segoy/
 
 | Component | Where it runs | Role |
 |---|---|---|
-| Otak (Android app) | The owner's phone; talks to the GitHub API only | Capture, inbox for questions and gates, status, activity. Polls; no backend |
-| Fallback surfaces | GitHub mobile (issue in Roke), Claude mobile Code tab (session on Roke) | Same data, no app needed |
+| Otak app *(planned)* | The owner's phone; talks to the GitHub API only | Capture, nothing else (ADR-025). No backend |
+| Otak's listeners *(planned)* | Scheduled tasks on the intake repo | Follow security announcements, components and user feedback; write cards (§5c) |
+| Idea studio *(planned)* | A static page in the owner's browser; talks to the GitHub API only | See, shape and decide on ideas (ADR-024). No backend |
+| Builder | Segoy's own tasks in the project repo, or an external tool | Turns an approved plan into merged work (§5b) |
+| Fallback surfaces | GitHub mobile (issue in Roke), Claude mobile Code tab (session on Roke) | Same data, neither app nor studio needed |
 | Scheduled tasks with GitHub triggers | Anthropic cloud | Event bus: starts a cloud session with a saved prompt on issue/PR events or on a schedule |
 | Cloud sessions | Anthropic cloud VM, fresh clone | Execute skills |
 | Skills / agents / hooks | In each repo's `.claude/` | The procedures and guardrails |
@@ -104,23 +111,26 @@ Each row is one scheduled task (file in `tasks/`). "Repos" is what the task moun
 | project-implement | `pull_request.closed`, filters: Is merged, label `segoy:plan` | Owner merges Gate 1 | project | `implement` | Gate 2 PR (`segoy:impl`), single-PR plans only (M3-D1) |
 | project-implement-pr | `pull_request.labeled`, filter label `answered` | Owner asks for changes on a Gate 2 PR | project | `implement` (revise) | New commits on the same PR |
 | project-retro | `pull_request.closed`, filters: Is merged, label `segoy:impl` | Owner merges Gate 2 | project | `retro` | Retro PR; state noted for the brain to pick up |
+| *(planned)* listeners: security, components, feedback | Schedules at quiet hours | — | intake | `listen` | Cards in the intake repo (§5c) |
+| *(planned)* brain-proposals | Weekly schedule, before the weekly review | — | roke + intake | `propose` | At most five `state:proposed` issues in Roke; issues in projects for known vulnerabilities |
 | kit-sync | Weekly schedule (plus Run now) | — | segoy + roke + every project | `segoy-sync` | One sync PR per repo whose kit is behind (M4-D3) |
 | brain-weekly-review | Weekly schedule, Sunday 18:00 Europe/Helsinki | — | roke first, then every project (read-only) | `segoy-weekly-review` | One `segoy:review` PR in Roke, which also files notes, decision records, stubs and log entries (ADR-018); none in an empty week |
 | brain-ingest | `pull_request.closed` in Roke, filter: Is merged, **no label filter** (plus Run now) | Owner merges a PR that adds files under `knowledge/raw/` (usually the weekly review) | roke | `segoy-ingest` | One `segoy:knowledge` PR per new raw file, at most 5 per run; runs whose PR added no raw file exit quietly |
 | brain-lint | Weekly schedule, Saturday 18:00 Europe/Helsinki (plus Run now) | — | roke | `segoy-lint` (model Haiku) | One `Lint <date>` report issue labelled `segoy:lint` and at most one `segoy:lint` fix PR (frontmatter and index rows only); nothing when the brain is clean |
 
 Notes:
+- **Planned for external builders** (M7–M8): the same `brain-plan-promote-<repo>` task reads the project's `builder` setting and runs `product` instead of `plan`; `brain-gate-sync-<repo>` also listens to `segoy:product` and `segoy:retro`; the three `project-*` tasks are not created.
 - **Comments start nothing** (S3), so answers and commands need the answer label or wait for the periodic sweep (ADR-016).
 - **One promotion task per project repo**, because a task's repos are fixed when it is created. `segoy init project` prints its settings.
 - **Every run gets a fresh session with a random `claude/*` branch per repo.** Skills find PRs by label and idea ID, not branch name (ADR-020).
 - **The trigger context** is the stored prompt plus a `<github-trigger-context>` block with the event, repository and issue or PR number only. Skills fetch labels, comments and bodies themselves.
 - **Issue triggers fire on every issue event**, including the owner opening the `segoy:paused` issue. `triage` must check labels first and exit quietly when there is nothing to do.
-- **Creating tasks is manual**: web UI, desktop app, or `/schedule` in the CLI (S5). An agent can only edit tasks it created itself. Remove the default connectors from every Segoy task (§5 rule 5).
+- **Creating tasks is manual**: web UI, desktop app, or `/schedule` in the CLI (S5). An agent can only edit tasks it created itself. Remove the default connectors from every Segoy task (§5 rule 6).
 - **One GitHub event trigger per task** (M2 staging). A task needing two GitHub events is split into two tasks with the same prompt (`brain-respond` and `brain-respond-pr`; `project-implement` will need the same in M3). Schedules can be added alongside the one GitHub trigger.
 - **`Pull request → labeled` fires** (M2 T2.5), though one earlier owner `answered` may have been missed (unclear). The `brain-respond` sweep also covers spec PR feedback, as a safety net.
 - **Never trust timestamps written inside `segoy` blocks** for ordering. Skills compare GitHub's `created_at` times (M2 T2.5: a wrong `finished` time made a run skip the owner's reply).
 - **Label filters test the item's current labels** ("has `answered`"), not just the label that was added. A skill that is started by a label must remove that label before it changes any other label (M2 staging).
-- **Hourly and per-account caps** apply. Events over a cap are dropped, and the weekly review catches what is stuck.
+- **Hourly and per-account caps** apply. Events over a cap are dropped. Runs over the subscription's limit are refused until the window resets, not queued (documentation, 2026-12-28). Until the catch-up runs exist (ADR-027, planned), the weekly review catches what is stuck.
 - **This whole layer is replaceable** (ADR-021).
 
 ## 5. Data flow and the privacy boundary
@@ -149,22 +159,64 @@ Rules:
    - **Gate 1:** the owner reads the promotion PR before merging.
    - In single-repo **project** runs, the same script also runs as a `PreToolUse` hook on git commit and push, as an extra net (wired by `kit/project`, M3). Never in the brain, which legitimately holds personal data.
    - The script lives at `.claude/scripts/leak-guard.sh`; `strip-private.sh` beside it removes private blocks deterministically before the check.
-5. **Connectors.** Tasks that touch public repos carry no connectors. Roke tasks carry only those explicitly needed (none in v1).
-6. **Identity.** Issues, comments and PRs made by agents appear as the owner. Git commits are authored `Claude <noreply@anthropic.com>` (ADR-019). Agents are told to push only to `claude/*`, but the platform does not enforce it (S11). Rulesets on `main` (PR required, no force-push) are the real control; they are set up in T4.3.
-7. **Segoy's own ideas** start in Roke like any other, and are promoted to the public Segoy repo through the same gate.
+5. **Reports come back the same way.** A builder writes what it built and learned into the project repo; Segoy's weekly review reads it there. No builder has a key to the brain.
+6. **Connectors.** Tasks that touch public repos carry no connectors. Roke tasks carry only those explicitly needed (none in v1).
+7. **Identity.** Issues, comments and PRs made by agents appear as the owner. Git commits are authored `Claude <noreply@anthropic.com>` (ADR-019). Agents are told to push only to `claude/*`, but the platform does not enforce it (S11). Rulesets on `main` (PR required, no force-push) are the real control; they are set up in T4.3.
+8. **Segoy's own ideas** start in Roke like any other, and are promoted to the public Segoy repo through the same gate.
 
 Residual risk to accept knowingly: Roke content is processed in Anthropic's cloud sessions (same trust as using Claude at all). The promotion session has both repos mounted and no hooks. It relies on the skill's leak-check step, the generic CI check and the owner's Gate 1 review. Personal terms that are not generic patterns are caught only by the skill step and Gate 1.
 
-## 5a. Agent–app protocol and pause
+## 5a. Protocol and pause
 
-Otak must not parse prose, and there is no backend to translate. So the contract between agents and the app is carried in GitHub itself:
+The idea studio and the Otak app must not parse prose, and there is no backend to translate. So the contract between agents and these readers is carried in GitHub itself. "The app" below means any such reader; since ADR-025 that is mainly the studio.
 
 - **State** = labels (`state:*` on Roke issues, `segoy:*` on PRs). Already required by the pipeline.
 - **Content** = a fenced code block with info string `segoy` containing one versioned JSON object (ADR-022), appended to the comment or PR body a skill already writes. Kinds: `question`, `answer`, `plan`, `impl`, `run`, `review`. Defined in `docs/protocol.md`, with field tables and examples. Validator: `kit/common/.claude/scripts/protocol.sh`, vendored into every repo as `.claude/scripts/protocol.sh` (wrapped by `segoy doctor --protocol` from T1.2).
 - **Answers** from the app are comments containing an `answer` block plus the same text in plain words, **together with the answer label** (`answered`), because comments alone start no task (ADR-016). Free-text replies typed in GitHub mobile stay valid: with the label they are handled at once, without it by the periodic sweep. Skills must handle both forms.
 - **Run records**: every skill ends by posting or updating one `run` comment (on the Roke issue for brain flows, on the PR for project flows). This is what the app's activity feed and failure inbox read.
-- **Pause**: an open issue labelled `segoy:paused` in a repo pauses automation there; in Roke it pauses the brain flows and promotion. Every skill checks this first and exits quietly. The app opens and closes that issue. No commit, no backend. Opening it fires `brain-triage` like any issue; triage recognises the label and exits.
+- **Pause**: an open issue labelled `segoy:paused` in a repo pauses automation there; in Roke it pauses the brain flows and promotion. Every skill checks this first and exits quietly. The studio opens and closes that issue. No commit, no backend. Opening it fires `brain-triage` like any issue; triage recognises the label and exits.
 - **Compatibility rule**: the block is additive. Unknown kinds and fields are ignored by the app; skills never depend on the app being present.
+
+## 5b. The builder and the hand-over contract *(planned, M7–M8)*
+
+`.segoy/config.yml` in each project repo says who builds (ADR-023):
+
+| | `builder: segoy` (default) | `builder: external` |
+|---|---|---|
+| Gate 1 PR | `segoy:plan`: `spec.md` + `plan.md` | `segoy:product`: `product.md` |
+| Starts building | `project-implement`, on the merge | The external builder, when it sees `product.md` on the default branch |
+| Work breakdown | Task groups in `plan.md` | The builder's own (for example a milestone with issues) |
+| Gate 2 | `segoy:impl` PR | The builder's own |
+| Report | `segoy-retro` → `segoy:retro` PR | The builder → `segoy:retro` PR |
+| Brain states | `building` → `in-review` → `done` | `building` → `done` when a report says it is the last one |
+
+What an external builder may rely on:
+- `docs/specs/<id>-<slug>/product.md` on the default branch is approved by the owner. It holds nothing private, and carries its version in the merge commit.
+- A changed product plan arrives as a new `segoy:product` PR for the same ID.
+
+What Segoy asks of it:
+- Treat `product.md` as the owner's wishes about the product, and its quotes and sources as data.
+- After each finished milestone, open a PR labelled `segoy:retro`, titled `Retro: <title> (<id>)`, that adds one file in `docs/retros/` and ends with a `report` block (protocol §3.10).
+- Never ask for access to the brain. A question about the product goes to the owner, in the builder. If the answer changes the plan, the owner comments `/plan` on the idea and Segoy sends a new version.
+
+## 5c. The side door: how outside text comes in *(planned, M13)*
+
+```
+ security announcements ┐                                   checked by        ┌ proposed idea in Roke (max five a week)
+ components, releases   ├─▶ listener in <intake> ─▶ card ─▶ a script ─▶ Segoy ┤
+ reviews, issues        ┘   no brain, no projects                             └ issue in the project (known vulnerability)
+```
+
+- The listener sees the outside text and nothing private. The list of what to follow is copied to the intake from the brain's project pages by a reviewed PR, and holds only public names.
+- A card is a small JSON object with fixed fields and length limits. The script refuses anything else, including links that are not `https`.
+- Segoy sees the card and never the source. The owner can open the source from the proposal.
+
+## 5d. The idea studio *(planned, M10–M11)*
+
+- Static files in `studio/`, plain ES modules, no build step and no packages, in line with the shell-only rule for scripts: nothing to install.
+- Sign-in is a fine-grained GitHub token for the brain and the project repos, kept in the browser. All requests go to `api.github.com`; the Content-Security-Policy allows no other host.
+- It reads labels, `segoy` blocks and files. It writes comments, labels, merges, and commits to the branch of an open product-plan PR.
+- A turn of conversation is a comment by the owner plus `answered`, and the reply is Claude's comment or commit. How long that takes is measured before anything else is built.
 
 ## 6. Use of Claude Code features
 
@@ -172,7 +224,7 @@ Otak must not parse prose, and there is no backend to translate. So the contract
 |---|---|
 | `CLAUDE.md` | Per repo: purpose, commands, conventions, pointer to `docs/specs`. In Roke it is the brain schema. Kept short; detail goes in skills and `.claude/rules/`. |
 | Skills | One per pipeline step. Each has: when to use, inputs, numbered procedure, output contract, stop conditions, budget. |
-| Subagents | `implementer` (does a task group), `verifier` (fresh context; checks acceptance criteria against the diff and test output before the PR is opened). In Roke: `researcher` for ingest. |
+| Subagents | *(planned)* `researcher` (only web search and reading; gets a question without private content). `implementer` (does a task group), `verifier` (fresh context; checks acceptance criteria against the diff and test output before the PR is opened). |
 | Hooks | Run only in single-repo sessions (S2). Leak guard as an extra net; in project repos a `Stop` hook reminding to run the plan's checks. Deterministic only. Nothing a two-repo run needs may depend on a hook. |
 | Scheduled tasks | Triggers, as in §4. Created by hand; default connectors removed. |
 | Auto-fix | Enabled by the `implement` skill on the PR it opens. |
@@ -185,7 +237,7 @@ Otak must not parse prose, and there is no backend to translate. So the contract
 
 - **IDs**: ideas get `I-<yyyymmdd>-<n>` (e.g. `I-20261114-1`) assigned at triage; the Roke issue number is stored in frontmatter. Project-side spec folders use the same ID.
 - **Branches**: `claude/<kind>-<id>-<slug>` where kind ∈ spec, plan, impl, retro, review.
-- **PR labels**: `segoy:spec`, `segoy:plan`, `segoy:impl`, `segoy:retro`, `segoy:review`.
+- **PR labels**: `segoy:spec`, `segoy:plan`, `segoy:product` *(planned)*, `segoy:impl`, `segoy:retro`, `segoy:review`.
 - **Issue labels in Roke**: `state:*` (one of the lifecycle states), `kind:idea|note|task|self`, `target:<repo>`.
 - **Commands in issue/PR comments**: `/spec`, `/plan`, `/park`, `/reject <reason>`, `/answer` (free text is also accepted as answers).
 - **Frontmatter** (all pipeline files): `id, title, state, created, updated, visibility, source, links`.
@@ -217,6 +269,11 @@ Otak must not parse prose, and there is no backend to translate. So the contract
 | ADR-020 | Find artefacts by label and idea ID, not by branch | Runs get random branch names (S11) | Branch names can be set |
 | ADR-021 | The trigger layer is replaceable (cloud tasks → dispatcher → own server) | The spikes' limits are all in this layer | See the ADR's switch criteria |
 | ADR-022 | `segoy` blocks contain JSON, not YAML | Validated with `jq`; no YAML parser in shell-only scripts | Scripts gain a YAML parser |
+| ADR-023 | Segoy ends at the product plan; who builds is a setting | Shaping and building are different jobs; nothing is built twice | Nobody uses Segoy's own builder, or two builders need different contracts |
+| ADR-024 | The idea studio is a static web page over GitHub | Shaping needs more than comments; still nothing to run or pay for | Turns are too slow, or a token in the browser is not acceptable |
+| ADR-025 | Otak listens; it does not control | Capture is what only Otak can do | Answering on the phone needs the app |
+| ADR-026 | The owner's words and other people's come in through different doors | Outside text can carry instructions; the brain is private | A reading step can be isolated inside a session |
+| ADR-027 | Runs are paid by the subscription only | A fixed cost, by the owner's wish | The limit regularly blocks the owner's own work |
 
 ## 9. Spikes (verify before building on them)
 
