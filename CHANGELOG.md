@@ -6,6 +6,14 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-28
+
+### Added
+- `segoy-gate-sync` follows an idea through an external builder (#55). A merged `segoy:product` PR moves the idea to `building`; a closed one asks: replan, park or reject. A merged `segoy:retro` PR with a `report` block becomes a comment on the idea, and the last report (`"final": true`) also sets `done` and closes the issue. A retro without a `report` block changes nothing, so projects with `builder: segoy` go through the same states as before. Run `segoy sync` in the brain, then change the label filter of each `brain-gate-sync-<repo>` task (`migrations/0.3.0.md`).
+
+### Fixed
+- `catch-up.sh plan` counts `segoy:product` PRs as plans. Before, `replan` after a closed product PR was ignored when the spec was merged more than 14 days ago, and an idea taken out of parking was planned again unasked (#55).
+
 ## 0.2.0 - 2026-12-28
 
 ### Decided

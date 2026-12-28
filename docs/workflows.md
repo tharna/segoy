@@ -15,7 +15,7 @@ Version 0.3, 2026-12-28 (external builder, proposals, studio; parts marked *plan
 | `specced` | Spec merged in Roke | Owner merges spec PR | `planned` |
 | `planned` | Private plan drafted | `plan` | `promoted` |
 | `promoted` | Gate 1 PR open in project repo | `promote` | `building` (merged), `specced` (closed with change request), `rejected` |
-| `building` | Implementation in progress | Gate 1 merge | `in-review` |
+| `building` | Implementation in progress | Gate 1 merge (`segoy:plan` or `segoy:product`) | `in-review`; with an external builder, `done` |
 | `in-review` | Gate 2 PR open | `implement` | `done`, back to `building` on changes |
 | `done` | Merged; retro written | Gate 2 merge + `retro`; with an external builder, the last report | — |
 | `parked` | Deliberately paused | `/park` | any, on `/unpark` |
@@ -26,7 +26,8 @@ Version 0.3, 2026-12-28 (external builder, proposals, studio; parts marked *plan
 - adding the answer label `answered` to an issue or PR (answers and commands, ADR-016);
 - merging a spec PR;
 - merging the Gate 1 PR;
-- merging the Gate 2 PR.
+- merging the Gate 2 PR;
+- merging a builder's report (`segoy:retro` with a `report` block).
 
 Everything between two owner actions happens inside one run, or in the periodic `brain-respond` sweep, a daily catch-up run (§12) or the weekly review. Comments alone start nothing; the sweep picks up an answer that arrived without the label. States the brain cannot see happen (`building`, `in-review`, `done`, all in the project repo) are brought up to date by the next brain run or the weekly review.
 
@@ -90,15 +91,15 @@ Small ideas: if triage judges the idea is a small change to an existing project 
    4. Update Roke: state `promoted`; one comment on the idea's issue with the PR link and the **private side** of the plan (the omitted private items, summarised). The issue is the record (M2-D1).
 4. **Gate 1**: owner merges (approve), edits the plan (revise) or closes (replan, park or reject). To change the plan, edit `plan.md` in this PR (commit to its branch), or close the PR to replan. A comment alone starts nothing. A merge fires `project-implement` (M3) and `brain-gate-sync-<repo>`, which moves the brain issue to `building`. A close also fires `brain-gate-sync-<repo>`, which asks in the brain: replan, park or reject.
 
-### With an external builder *(planned)*
+### With an external builder *(partly built: steps 3 and 5)*
 
 When the project's `.segoy/config.yml` says `builder: external` (ADR-023), steps 2–4 change:
 
 1. `product` writes `product.md` instead of a technical plan: *Why*, *Who it is for*, *What* (numbered, testable), *Limits*, *Order* (what must come first, what can wait), *What was found out* (with sources), *Open questions*, *Assumptions*. It names no files, and no technology the owner did not choose. The PoC check stays: the riskiest assumption is named as the first thing to prove.
 2. `promote` strips, leak-checks and opens the PR exactly as above, but with the label `segoy:product` and a `product` block.
-3. **Approval** (Gate 1): the owner merges, or in the studio names the product. The brain issue goes to `building`. A close asks: replan, park or reject.
+3. **Approval** (Gate 1): the owner merges, or in the studio names the product. `brain-gate-sync-<repo>` moves the brain issue to `building`. A close asks in the brain: replan, park or reject.
 4. The builder takes over from the merged file (architecture §5b). Flows D and E step 1–2 do not run.
-5. For each finished milestone the builder opens a `segoy:retro` PR with a `report` block. When the owner merges the one with `"final": true`, the brain issue goes to `done` and is closed.
+5. For each finished milestone the builder opens a `segoy:retro` PR with a `report` block. When the owner merges it, `brain-gate-sync-<repo>` comments on the brain issue what was finished; `"final": true` also moves the issue to `done` and closes it. A broken report, or one whose ID differs from the title, leaves the state alone and gets a `failed` run comment; the builder opens a new report PR. A `segoy:retro` PR without a `report` block comes from Segoy's own builder and changes nothing in the brain. A report merged while the idea is not `building` (parked, or waiting for an answer) is recorded only if the idea is `building` again within 14 days.
 
 ## 5. Flow D — Implementation (Gate 2)
 

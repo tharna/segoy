@@ -20,7 +20,7 @@ Written by hand on 2026-12-28 by following the edited skills step by step; no mo
 1. Shell: preflight → not set.
 2. Skill: load `segoy-gate-sync`. No trigger context → catch-up.
 3. Shell: `ls` the working directory → `brain/`, `app/`.
-4. Shell: `brain/.claude/scripts/catch-up.sh gate-sync` → `nothing: every closed gate PR is in the brain`. End.
+4. Shell: `brain/.claude/scripts/catch-up.sh gate-sync` → `nothing: every closed gate PR and report is in the brain`. End.
 
 ## Empty run: implement
 
