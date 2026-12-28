@@ -66,7 +66,8 @@ check "protocol: unclosed block reported" sh -c "$proto $pf/unclosed.md | grep -
 check "protocol: each bad idea reported once" sh -c "[ \$(grep -c 'bad field idea' '$proto_out') -eq 1 ]"
 check "protocol: four-backtick examples are skipped" sh -c "$proto $pf/valid.md | grep -q '^11 block'"
 rm -f "$proto_out"
-check "protocol: product and report refuse each missing field" tests/check-required-fields.sh
+check "protocol: product and report refuse each missing field and bad value" tests/check-required-fields.sh
+check "product plan: fixed form, private part removed, counts match the block (#54)" tests/check-product-plan.sh
 
 check "brain template: structure, frontmatter, labels, config" tests/check-brain-template.sh
 check "segoy init brain and doctor (offline)" tests/check-init-doctor.sh

@@ -122,6 +122,29 @@ t  "0.1.0 project: label added" jq -e 'any(.labels[]; .name == "segoy:product")'
 t  "0.1.0 project: 0.2.0 note listed" has "$T/out" "migrate   migrations/0.2.0.md"
 tn "0.1.0 project: 0.1.0 note not listed" has "$T/out" "migrations/0.1.0.md"
 t  "0.1.0 project: config byte-identical" cmp -s "$N/.segoy/config.yml" "$T/config.before"
+"$S" sync --no-github "$N" > "$T/out" 2>&1
+t  "0.1.0 project: second sync up to date" has "$T/out" "up to date"
+
+# 8c. The same with GitHub: sync creates the missing label and updates those that exist.
+mkdir "$T/bin"
+cat > "$T/bin/gh" <<'EOF'
+#!/bin/sh
+# Fake gh: only segoy:product is new; every other label exists already.
+printf '%s\n' "$*" >> "$FAKE_LOG"
+case "$*" in
+  *"-X POST"*"name=segoy:product "*|*"-X PATCH"*) echo '{}' ;;
+  *) echo '{"errors":[{"code":"already_exists"}]}'; exit 1 ;;
+esac
+EOF
+chmod +x "$T/bin/gh"
+git -C "$N" remote add origin https://github.com/example/app.git
+printf '0.1.0+abc\n' > "$N/.segoy/version"
+FAKE_LOG=$T/gh.log PATH="$T/bin:$PATH" "$S" sync "$N" > "$T/out" 2>&1
+t  "sync with GitHub succeeds" test $? -eq 0
+t  "sync creates segoy:product on GitHub" has "$T/gh.log" "-X POST repos/example/app/labels -f name=segoy:product -f color=ff9a3c"
+tn "sync does not patch the new label" has "$T/gh.log" "labels/segoy%3Aproduct"
+t  "sync updates an existing label" has "$T/gh.log" "-X PATCH repos/example/app/labels/segoy%3Aplan"
+t  "sync reports no failed label" has "$T/out" ", 0 failed"
 
 # 8. Usage errors.
 # shellcheck disable=SC2016  # backticks are Markdown

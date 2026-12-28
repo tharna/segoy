@@ -62,7 +62,19 @@ done
 tn "doctor: unknown builder fails" doctor_with "builder: someone"
 t  "doctor: unknown builder shows the accepted form" grep -q "^FAIL .*builder: segoy or builder: external, without quotes" "$T/doc"
 tn "doctor: quoted builder fails" doctor_with 'builder: "external"'
+CR=$(printf '\r')
+t  "doctor: CRLF config passes" doctor_with "builder: external$CR"
+t  "doctor: CRLF value read as external" grep -q "^info builder: external" "$T/doc"
+t  "doctor: trailing comment passes" doctor_with "builder: external   # another tool"
+t  "doctor: trailing comment ignored" grep -q "^info builder: external" "$T/doc"
 cp "$T/c.segoy" "$C"
+
+# The setting belongs to projects: doctor says nothing about it in a brain.
+git init -q "$T/brain"
+$S init brain --no-github "$T/brain" >/dev/null 2>&1 || bad "init brain"
+printf 'builder: someone\n' >> "$T/brain/.segoy/config.yml"
+$S doctor --offline "$T/brain" > "$T/doc" 2>&1
+tn "doctor: builder ignored in a brain" grep -q "builder" "$T/doc"
 
 # Existing CLAUDE.md is kept.
 git init -q "$T/q"; printf '# my own\n' > "$T/q/CLAUDE.md"
