@@ -53,3 +53,8 @@ Triage comment with questions.
  "filed": {"notes": 1, "decisions": 1, "stubs": 0, "state_fixes": 2},
  "stuck": ["I-20251201-1"], "stats": {"runs": 4}}
 ```
+
+```segoy
+{"v": 1, "kind": "run", "skill": "segoy-retro", "repo": "example/app", "idea": "I-20260101-1", "started": "2026-01-02T06:40:00Z",
+ "finished": "2026-01-02T06:44:00Z", "outcome": "ok", "next": "owner: review and merge", "trigger": "catch-up"}
+```

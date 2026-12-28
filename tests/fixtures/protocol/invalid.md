@@ -9,7 +9,7 @@
 
 ```segoy
 {"v": 1, "kind": "run", "skill": "triage", "repo": "brain", "started": "yesterday",
- "finished": "2026-01-01T12:00:00Z", "outcome": "done", "next": ""}
+ "finished": "2026-01-01T12:00:00Z", "outcome": "done", "next": "", "trigger": "event"}
 ```
 
 ```segoy

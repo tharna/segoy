@@ -7,7 +7,7 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 ## Unreleased
 
 ### Decided
-- Segoy ends at the product plan, and each project says who builds (ADR-023). An idea studio as a static web page (ADR-024). Otak only captures (ADR-025), with separate doors for the owner's words and other people's (ADR-026). Subscription only, no usage-based costs (ADR-027). Nothing changes in the kit yet; the work is planned in `docs/implementation-plan.md`.
+- Segoy ends at the product plan, and each project says who builds (ADR-023). An idea studio as a static web page (ADR-024). Otak only captures (ADR-025), with separate doors for the owner's words and other people's (ADR-026). Subscription only, no usage-based costs (ADR-027). The work is planned in `docs/implementation-plan.md`.
 
 ### Added
 - Brain skill `segoy-weekly-review` and task `tasks/brain-weekly-review.md` (Sunday 18:00 Europe/Helsinki): one `segoy:review` PR a week with the journal digest, notes filed to `knowledge/raw/`, decision records, parked and rejected idea stubs, state corrections, stuck ideas and at most five ways proposals; nothing in an empty week (I-20261116-2). Run `segoy sync` in the brain and create the task by hand.
@@ -18,7 +18,12 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 - `segoy doctor` fails when a repo's Claude settings or workflows name `apiKeyHelper`, `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`, or hold a literal Anthropic API key (ADR-027). It prints the file, line and name, never the value.
 - Every task prompt starts with a preflight line that stops the run if an API key is set, and `tasks/README.md` says how to keep runs on the subscription. Existing tasks do not change by themselves: paste each prompt from `tasks/` into its task again.
 
+- Catch-up runs find work that never started (ADR-027, #56). New helper `.claude/scripts/catch-up.sh` and a daily schedule for `brain-plan-promote-<repo>`, `brain-gate-sync-<repo>`, `project-implement` and `project-retro`; the `brain-respond` sweep also finds captures that were never triaged and labelled answers whose event was lost. Merges, closes and captures 2 hours to 14 days old are picked up once. Run `segoy sync`, then follow `migrations/0.2.0.md`.
+- Protocol: optional `run` field `trigger` (`catch-up`). The weekly review counts the steps started that way (`stats.caught_up`).
+
 ### Changed
+- **Run now** on those tasks is a catch-up run: it takes the oldest missed item instead of the newest, leaves a merge alone for 2 hours, and no longer repeats a step whose PR was closed or whose run failed. To start such a step again, comment `retry` on the merged PR that starts it (#56).
+- `segoy-implement` and `segoy-retro` exit when `.segoy/config.yml` says `builder: external`.
 - The GitHub Action fallback is allowed only with a subscription OAuth token, never an API key (ADR-027).
 - `segoy-respond` starts the spec in the same run when the owner fully answers a `kind:task` issue's questions (or replies `defaults`), with no `/spec` round; `kind:idea` issues still wait for `/spec`. Answers sent together with `/spec` or `/plan` are now applied, and only unanswered questions take defaults (I-20261116-8). Run `segoy sync` in the brain.
 - Every kit skill that posts or writes `segoy` blocks has the same "Check blocks before posting" step: run `.claude/scripts/protocol.sh`, post only on exit 0, fix and re-check at most twice, else post only a `failed` `run` block. `segoy-spec` writes `target` without owner, gives its revise `decision` block `idea` (never `subject`) with a new *Revise comment* template, and recounts the PR body's `spec` block after a revision. `tests/check-kit-blocks.sh` checks every block example in the kit (I-20261116-4). Run `segoy sync` in the brain and project repos.
@@ -27,6 +32,7 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 - `segoy-plan` step 4 states that a target repo that is missing, or holds only the `segoy init project` scaffold with no commits of its own, counts as a new project and needs a PoC first (I-20261116-1; behaviour unchanged).
 
 ### Fixed
+- `segoy-triage` numbers idea IDs from ideas and tasks updated today, so late triage cannot reuse an ID.
 - `segoy sync --pr-footer` refuses a footer whose `segoy` blocks fail `protocol.sh`, and the `segoy-sync` skill lists every `run` field, after a sync PR carried `"type"` instead of `"kind"`.
 
 ## 0.1.0 - 2026-11-16

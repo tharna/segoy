@@ -1,0 +1,39 @@
+#!/bin/sh
+# Fake `gh` for tests/check-catch-up.sh. Answers `gh api ENDPOINT` from the JSON file $FAKE_WORLD:
+#   {"<owner>/<repo>": {"items": [issue or PR], "comments": {"<n>": [comment]}, "retros": [file name]}}
+# Honours state, labels, since, per_page and page like GitHub does. Logs each call to $FAKE_LOG.
+# FAKE_FAIL=<text>: a call whose endpoint contains <text> fails with HTTP 502.
+# FAKE_GARBAGE=1: every call succeeds with an answer that is not a list.
+[ "$1" = api ] && [ $# -eq 2 ] || { echo "fake gh: only 'gh api ENDPOINT' (GET) is allowed: $*" >&2; exit 1; }
+echo "$2" >> "$FAKE_LOG"
+if [ -n "${FAKE_FAIL:-}" ]; then
+  case $2 in *"$FAKE_FAIL"*) echo '{"message":"Bad gateway"}'; echo "gh: Bad gateway (HTTP 502)" >&2; exit 1 ;; esac
+fi
+if [ -n "${FAKE_GARBAGE:-}" ]; then echo '{"message":"hello"}'; exit 0; fi
+out=$(jq -c --arg url "$2" '
+  . as $world
+  | ($url | split("?")) as [$path, $query]
+  | ($query // "" | split("&") | map(split("=") | {(.[0]): (.[1:] | join("="))}) | add // {}) as $q
+  | ($path | split("/")) as $p
+  | $world[$p[1] + "/" + $p[2]] as $r
+  | ($p[3:] | join("/")) as $what
+  | if $r == null then "404"
+    else
+      ( if $what == "issues" then
+          [$r.items[]
+           | select(($q.state // "open") as $s | $s == "all" or .state == $s)
+           | select(($q.labels // "" | split(",")) - [.labels[].name] | length == 0)
+           | .number as $n | .comments = ($r.comments["\($n)"] // [] | length) | del(.reviews, .lines)]
+        elif $what == "issues/comments" then
+          [$r.comments[][] | select(.created_at >= ($q.since // ""))]
+        elif $what | test("^issues/[0-9]+/comments$") then $r.comments[$p[4]] // []
+        elif $what | test("^pulls/[0-9]+/reviews$") then [$r.items[] | select("\(.number)" == $p[4]) | .reviews[]?]
+        elif $what | test("^pulls/[0-9]+/comments$") then [$r.items[] | select("\(.number)" == $p[4]) | .lines[]?]
+        elif $what == "contents/docs/retros" and $r.retros then $r.retros | map({name: .})
+        else "404" end )
+      | if type == "array" and $q.per_page then
+          ($q.per_page | tonumber) as $pp | (($q.page // "1" | tonumber) - 1) as $pg | .[$pg * $pp:($pg + 1) * $pp]
+        else . end
+    end' "$FAKE_WORLD") || { echo "fake gh: cannot answer $2" >&2; exit 1; }
+if [ "$out" = '"404"' ]; then echo '{"message":"Not Found"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1; fi
+printf '%s\n' "$out"

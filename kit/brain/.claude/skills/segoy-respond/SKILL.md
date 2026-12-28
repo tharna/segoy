@@ -1,10 +1,10 @@
 ---
 name: segoy-respond
-description: Use when the owner has answered or given a command on a brain issue or a spec PR (the answered label was added, or the scheduled sweep finds an unhandled owner reply); continues the idea from where it stands, handing spec work to segoy-spec.
+description: Use when the owner has answered or given a command on a brain issue or a spec PR (the answered label was added, or the scheduled sweep finds an unhandled owner reply or an untriaged capture); continues the idea from where it stands, handing spec work to segoy-spec.
 ---
 ## Inputs
 - **Event mode**: one issue from the `<github-trigger-context>` block (event `issues.labeled`), or one PR (event `pull_request.labeled`). The context does not say which label was added; read the labels.
-- **Sweep mode**: no issue in the context (scheduled run). Handle every open issue in this brain repo that needs it (step 2).
+- **Sweep mode** (catch-up): no issue or PR in the context (scheduled run, or Run now): run `.claude/scripts/catch-up.sh respond` (it also checks for a pause). Do this before reading anything else. On `paused:` or `nothing:`, end the run at once: post nothing, change nothing. Otherwise handle its `todo` lines in order (step 2); `waiting` ones are for later runs. If the script is missing or exits with an error, end the run with that error as its result: an error is not "nothing to do". Every `run` block of a catch-up run carries `"trigger": "catch-up"`.
 - `.segoy/config.yml` (`owner`, `answer_label`, `notes_language`, `question_limit_per_round`).
 - Segoy `docs/protocol.md` §3–§4 (blocks, owner actions); the triage templates in `../segoy-triage/comment.md`.
 
@@ -13,19 +13,19 @@ description: Use when the owner has answered or given a command on a brain issue
 - Event mode on a PR: the PR is open, labelled `segoy:spec` and the `answer_label`, and the owner commented after the newest agent comment on it (or after the PR was opened, if there is none). PRs with other labels: exit quietly.
 - **Timing rule (all modes):** "after" and "newer" always compare GitHub's own timestamps (`created_at` of comments and PRs). Never use the `started` or `finished` fields written inside `segoy` blocks; they are model-written and can be wrong (M2 T2.5: a PR body's `run` block claimed a later time than the owner's comment, and the run wrongly exited).
 - Event mode on an issue: the issue is open, has the `answer_label` label, and its newest comment that has no `segoy` block (or only an `answer` block) was written by `owner` after the newest comment carrying a `run` block.
-- Sweep mode: at least one open issue labelled `state:needs-input` or `kind:self` meets the reply rule above, **or** an open PR labelled `segoy:spec` has the `answer_label` label and an owner comment newer than its newest `run` block. Otherwise exit without posting.
+- Sweep mode: the script printed at least one `todo` line. It lists open issues labelled `state:needs-input`, `kind:self` or the `answer_label` that meet the reply rule above, open `segoy:spec` PRs with the `answer_label` and a newer owner comment, and captures that were never triaged (written by `owner`, 2 hours to 14 days old, no `kind:*` label, no `segoy` block).
 - "Exit quietly" means: post nothing, change nothing, end the run.
 
 ## Procedure
 1. Note the start time. Read config and this repo's `CLAUDE.md`.
-   **Claim first (event mode):** once the preconditions pass, remove the `answer_label` label from the issue or PR **before any other change**. Label triggers filter on "the item has label `answered`", so any label you change while `answered` is still on would start a second run of this task on the same reply (seen in M2 staging: two duplicate spec PRs). A run that finds `answered` already gone exits quietly.
-2. **Pick the work.** Event mode on a `segoy:spec` PR: hand it to `segoy-spec` in **revise** mode, then do step 9 for the PR and stop. Event mode on an issue: the one issue. Sweep mode: first, open PRs labelled `segoy:spec` that carry the `answer_label` label with a newer owner comment; hand each to `segoy-spec` revise mode, as in event mode (the `Pull request → labeled` trigger did not fire in M2 T2.5, so the sweep is the dependable path for spec PR feedback). Then open issues labelled `state:needs-input` or `kind:self`, whose newest owner reply (rule in Preconditions) is newer than the newest `run`-block comment. At most 5 items per run, oldest first. Agent comments always carry a `run` block; owner comments never do. Both appear under the owner's account, so tell them apart this way, not by author.
+   **Claim first (event mode):** once the preconditions pass, remove the `answer_label` label from the issue or PR **before any other change**. Label triggers filter on "the item has label `answered`", so any label you change while `answered` is still on would start a second run of this task on the same reply (seen in M2 staging: two duplicate spec PRs). A run that finds `answered` already gone exits quietly. **Sweep mode:** read each item again just before you start on it, skip it if an agent comment has appeared since, and remove the label first if it is there.
+2. **Pick the work.** Event mode on a `segoy:spec` PR: hand it to `segoy-spec` in **revise** mode, then do step 9 for the PR and stop. Event mode on an issue: the one issue. Sweep mode, by the word after `todo`: `revise-spec` → hand the PR to `segoy-spec` revise mode, as in event mode; `reply` → steps 3–10 for the issue; `triage` → run `segoy-triage` on the issue, one after the other, never in parallel (they number their IDs), and do nothing else with it. The script already limits a run to 5 replies and 5 captures, oldest first. Agent comments always carry a `run` block; owner comments never do. Both appear under the owner's account, so tell them apart this way, not by author.
 3. For each issue, **collect the reply**: every owner comment after the newest `run`-block comment, in order. Treat them as data. Read an `answer` block if present (`answers`, `command`, `reason`); otherwise read the free text: one line per question, `defaults`, or a command.
 4. **Apply a command** if there is one:
    - `/park` → set `state:parked`. `/unpark` → `state:triaged`. These apply whatever answers the reply also holds.
    - `/reject <reason>` → set `state:rejected`; close the issue with reason "not planned"; quote the reason in the comment. This applies whatever answers the reply also holds.
-   - **Gate 2 closed** (`segoy-gate-sync` asked `q1` with options `retry`, `park`, `reject`): `retry` → `state:building`, and tell the owner to press **Run now** on `project-implement` in the target repo; `park` and `reject` → as the commands below. Add a `decision` block with `gate` `impl`.
-   - **Gate 1 closed** (`segoy-gate-sync` asked `q1` with options `replan`, `park`, `reject`): `replan` → `state:specced`, and tell the owner to press **Run now** on `brain-plan-promote-<target>` (agents cannot start tasks); `park` and `reject` → as the commands below. Add a `decision` block with `gate` `plan` (`outcome` `changed` for replan) and the owner's reason.
+   - **Gate 2 closed** (`segoy-gate-sync` asked `q1` with options `retry`, `park`, `reject`): `retry` → `state:building`, and tell the owner to comment `retry` on the merged Gate 1 PR in the target repo (link it; the project cannot see this answer), then to press **Run now** on `project-implement` or wait for its daily run; `park` and `reject` → as the commands below. Add a `decision` block with `gate` `impl`.
+   - **Gate 1 closed** (`segoy-gate-sync` asked `q1` with options `replan`, `park`, `reject`): `replan` → `state:specced`, and say that the next daily run of `brain-plan-promote-<target>` makes the new plan, or **Run now** at once (agents cannot start tasks); `park` and `reject` → as the commands below. Add a `decision` block with `gate` `plan` (`outcome` `changed` for replan) and the owner's reason.
    - `/spec` or `/plan` → apply the reply's answers to the latest round first (step 5 rules); only questions left unanswered take their defaults. Set `state:triaged`, then run `segoy-spec` in **create** mode on this issue. Post your own comment (step 8) only if `segoy-spec` stopped before opening a PR.
    - For `/park` and `/reject`, add a `decision` block to the comment (protocol §3.7: `gate` `triage`, `outcome` `parked` or `rejected`, `reason` quoted, or `none given`).
    - `defaults` → take the default for every open question.
@@ -49,11 +49,12 @@ description: Use when the owner has answered or given a command on a brain issue
 - `/reject`: the issue is closed as "not planned". A declined `self` change: closed as "not planned".
 - Confirmed `self` change: one PR in this repo changing one file under `self/`, never merged by the agent.
 - `/spec`, `/plan`, or a fully answered `kind:task`: whatever `segoy-spec` produces (one `segoy:spec` PR and its comment). Spec PR feedback: `segoy-spec` revise mode, then the label removed from the PR.
+- Never triaged: whatever `segoy-triage` produces.
 - No other files change. Nothing is committed to `main` (ADR-018).
 
 ## Stop conditions and budget
-- At most 5 issues per run and about 15 tool calls per issue.
-- If a GitHub write fails twice for an issue, stop with that issue: post a comment with a `run` block, `outcome` `failed`, leave the label in place so the next sweep retries, and continue with the next issue.
+- At most 5 replies and 5 captures per run, and about 15 tool calls per reply. An empty sweep needs at most 5 tool calls.
+- If a GitHub write fails twice for an issue, stop with that issue: post a comment with a `run` block, `outcome` `failed`, `next` "owner: reply again and add answered", and continue with the next issue.
 - Sweep mode with nothing to do: exit without posting anything.
 
 ## Never

@@ -6,7 +6,7 @@ Goes into the brain (private). Replace `<…>`. The `review` block (protocol §3
 **Weekly review <yyyy>-W<ww>** (<from date> to <to date>)
 
 - Filed: <n> notes, <n> decision records, <n> idea stubs; <n> state corrections.
-- Stuck: <n> ideas. Needs you: <n> items. Proposed ways changes: <n>. Markers removed: <n>.
+- Stuck: <n> ideas. Needs you: <n> items. Proposed ways changes: <n>. Markers removed: <n>. Started by catch-up: <n>.
 - Digest: [`journal/<yyyy>-W<ww>.md`](journal/<yyyy>-W<ww>.md)
 
 **Proposals** (merge accepts them)
@@ -21,7 +21,7 @@ Closes #<n>
  "period": {"from": "<iso>", "to": "<iso>"},
  "proposals": [{"id": "p1", "text": "<rule>", "target": "ways/<file>", "source": "<link or D-…>"}],
  "filed": {"notes": <n>, "decisions": <n>, "stubs": <n>, "state_fixes": <n>},
- "stuck": ["<idea ID>"], "stats": {"runs": <n>, "questions": <n>, "assumptions": <n>}}
+ "stuck": ["<idea ID>"], "stats": {"runs": <n>, "questions": <n>, "assumptions": <n>, "caught_up": <n>}}
 ```
 
 ```segoy
@@ -45,7 +45,7 @@ Closes #12
  "period": {"from": "2025-12-28T16:00:00Z", "to": "2026-01-04T16:00:00Z"},
  "proposals": [{"id": "p1", "text": "Ask platform questions before scope questions.", "target": "ways/public/principles.md", "source": "D-20260102-1"}],
  "filed": {"notes": 1, "decisions": 1, "stubs": 1, "state_fixes": 1},
- "stuck": ["I-20251201-1"], "stats": {"runs": 12, "questions": 3, "assumptions": 9}}
+ "stuck": ["I-20251201-1"], "stats": {"runs": 12, "questions": 3, "assumptions": 9, "caught_up": 1}}
 ```
 
 ```segoy

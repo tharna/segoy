@@ -11,7 +11,7 @@ Triages every new capture in the brain repo. Skill: `segoy-triage` (in the brain
 | Environment | Default |
 | Model | Sonnet (M1-D4; try Haiku once triage is proven) |
 | Trigger | GitHub event → `<owner>/<brain>` → Event: **Issues → opened** (not "All issue events") |
-| Schedule | none (remove any default schedule) |
+| Schedule | none (remove any default schedule); the `brain-respond` sweep finds captures whose event was lost |
 | Connectors | **remove all** (Advanced settings → Connectors). Brain tasks use none (architecture §5 rule 6) |
 | Notifications | your choice; push on failure is useful |
 
