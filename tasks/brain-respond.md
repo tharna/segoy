@@ -22,6 +22,7 @@ Continues an idea after you answer or give a command. Skill: `segoy-respond`.
 ## Prompt
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run the segoy-respond skill. If the GitHub trigger context names an issue or a PR,
 handle it (event mode); otherwise run the sweep (sweep mode).
 Follow .claude/skills/segoy-respond/SKILL.md exactly, including its preconditions.

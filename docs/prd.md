@@ -66,7 +66,7 @@ A single technical user with a Claude Pro or Max plan and a GitHub account. Work
 | Who builds | A setting per project: `builder: segoy` or `builder: external` (ADR-023). |
 | Cost | The Claude subscription only: no usage credits, no API keys (ADR-027). |
 | Text by others | Read in a separate intake repo, never in the brain (ADR-026). |
-| Runtime | Cloud, GitHub-centred: Claude Code cloud sessions and scheduled tasks with GitHub triggers. GitHub Action as fallback. |
+| Runtime | Cloud, GitHub-centred: Claude Code cloud sessions and scheduled tasks with GitHub triggers. GitHub Action as fallback, only with a subscription OAuth token (ADR-027). |
 | Autonomy | Two approval gates: the plan, and what gets merged. Segoy never merges. |
 | Roke v1 contents | Ideas and backlog; ways of working; knowledge notes; personal context. |
 | Substrate | Markdown with YAML frontmatter in git. |
@@ -189,7 +189,7 @@ Detail in `docs/idea-studio-spec.md`.
 - NFR-6 Cost awareness: tasks are event-driven, not polling; each task prompt states a budget ("stop and report if this needs more than N steps"); weekly digest reports run counts. No usage-based costs (ADR-027).
 - NFR-7 Genericity: no personal names, paths, or preferences in Segoy; all such values come from the brain repo's config.
 - NFR-9 Nothing is lost at the limit: a step that did not start because of a cap or the plan's limit is found by a daily catch-up run.
-- NFR-8 Robustness to platform change: task prompts and skills are plain files, so the trigger mechanism can be swapped (scheduled task ↔ GitHub Action) without rewriting the logic.
+- NFR-8 Robustness to platform change: task prompts and skills are plain files, so the trigger mechanism can be swapped (scheduled task ↔ GitHub Action with a subscription OAuth token, ADR-027) without rewriting the logic.
 
 ## 9. Success measures
 

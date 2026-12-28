@@ -66,6 +66,7 @@ rm -f "$proto_out"
 
 check "brain template: structure, frontmatter, labels, config" tests/check-brain-template.sh
 check "segoy init brain and doctor (offline)" tests/check-init-doctor.sh
+check "segoy doctor: API key settings fail, preflight line in every task prompt (ADR-027)" tests/check-billing.sh
 check "strip-private and leak-guard (T2.2, T2.4)" tests/check-leak-guard.sh
 check "segoy init project, project leak check, commit hook (T3.1, T3.2)" tests/check-init-project.sh
 check "segoy sync: update, conflict, add, orphan, restore, repo-owned files (T4.1)" tests/check-sync.sh

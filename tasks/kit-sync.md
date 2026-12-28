@@ -12,6 +12,7 @@ Keeps the Segoy kit in the brain and every project repo up to date: one sync PR 
 ## Prompt
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run the segoy-sync skill: follow .claude/skills/segoy-sync/SKILL.md in the Segoy
 checkout exactly. Targets are every other checkout that has .segoy/manifest.json.
 You may push only to new claude/ branches in the target repos, never to a default

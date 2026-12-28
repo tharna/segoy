@@ -6,6 +6,39 @@ d_ok()   { say "ok   $*"; }
 d_warn() { say "WARN $*"; }
 d_fail() { say "FAIL $*"; D_FAIL=1; }
 
+# doctor_billing DIR — fail on anything in DIR's Claude settings or workflows that can bill
+# outside the subscription (ADR-027). Names the file, line and setting, never the line itself.
+# A literal sk-ant-oat token is a subscription token, so it is left to the leak guard.
+doctor_billing() {
+  bdir=$1 found=0
+  for f in "$bdir/.claude/settings.json" "$bdir/.claude/settings.local.json" \
+           "$bdir"/.github/workflows/*.yml "$bdir"/.github/workflows/*.yaml; do
+    [ -f "$f" ] || continue
+    if ! hits=$(awk '
+      /^[[:space:]]*#/ { next }
+      {
+        l = tolower($0)
+        if (index(l, "apikeyhelper")) print NR ": apiKeyHelper"
+        if (index(l, "anthropic_api_key")) print NR ": ANTHROPIC_API_KEY"
+        if (index(l, "anthropic_auth_token")) print NR ": ANTHROPIC_AUTH_TOKEN"
+        gsub(/sk-ant-oat/, "", l)
+        if (index(l, "sk-ant-")) print NR ": Anthropic API key"
+      }' < "$f"); then
+      d_fail "cannot read ${f#"$bdir"/}"
+      found=1
+      continue
+    fi
+    [ -n "$hits" ] || continue
+    found=1
+    while IFS= read -r hit; do
+      d_fail "${f#"$bdir"/}:$hit can bill outside the subscription (ADR-027); remove it"
+    done <<EOF
+$hits
+EOF
+  done
+  [ "$found" -eq 1 ] || d_ok "no API key settings in .claude settings or workflows"
+}
+
 doctor_offline() {
   dir=$1
   cfg=$dir/.segoy/config.yml
@@ -184,6 +217,7 @@ $v
     return
   fi
   say "segoy doctor: $dir"
+  doctor_billing "$dir"
   doctor_offline "$dir"
   if [ "$offline" -eq 0 ]; then doctor_online "$dir"; else say "info online checks skipped (--offline)"; fi
   return $D_FAIL

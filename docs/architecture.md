@@ -96,7 +96,7 @@ segoy/
 | Skills / agents / hooks | In each repo's `.claude/` | The procedures and guardrails |
 | GitHub | — | State (issues, labels, PRs, branches), review UI, CI |
 | Claude GitHub App | Installed on segoy, roke, and each project repo | Webhooks for triggers and auto-fix |
-| GitHub Action (`claude-code-action`) | GitHub runners | Fallback trigger path; also CI for leak check (no model needed) |
+| GitHub Action (`claude-code-action`) | GitHub runners | Fallback trigger path, only with a subscription OAuth token (`claude_code_oauth_token`), never an API key (ADR-027); also CI for leak check (no model needed) |
 
 ## 4. Trigger map
 
@@ -248,7 +248,7 @@ What Segoy asks of it:
 | # | Decision | Why | Revisit when |
 |---|---|---|---|
 | ADR-001 | Vendor kit files into repos instead of plugin install | Repo-committed files are what cloud sessions reliably load; plugin install in cloud has open bug reports | Plugin install in cloud is confirmed reliable |
-| ADR-002 | Scheduled tasks with GitHub triggers as primary event bus; GitHub Action as fallback | No API key, runs on subscription, works from phone; preview status mitigated by thin triggers | Limits or behaviour change |
+| ADR-002 | Scheduled tasks with GitHub triggers as primary event bus; GitHub Action as fallback, only with a subscription OAuth token (ADR-027) | No API key, runs on subscription, works from phone; preview status mitigated by thin triggers | Limits or behaviour change |
 | ADR-003 | Shell + `gh` + `jq` for scripts | Zero install in cloud and locally | Sync logic becomes hard to test |
 | ADR-004 | Own minimal SDD templates, not Spec Kit | Small, Claude-native, stable under our control | We want multi-agent portability |
 | ADR-005 | Markdown + frontmatter, no database or embeddings | Diffable, portable, enough at personal scale | Roke index files exceed context or query quality drops |

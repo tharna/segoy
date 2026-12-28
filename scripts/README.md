@@ -10,6 +10,7 @@ GitHub from a cloud session (observed 2026-11-15):
 
 - `segoy` — entry point. `init brain`, `init project`, `sync` and `doctor`. Run `scripts/segoy --help`.
 - `lib/common.sh`, `lib/init.sh`, `lib/doctor.sh` — sourced by `segoy`.
+- `segoy doctor` fails when `.claude/settings.json`, `.claude/settings.local.json` or a workflow names `apiKeyHelper`, `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or holds a literal key, because each can cost money beyond the subscription (ADR-027). It prints the file, line and name, never the value. It reads only the checkout, so cloud environments, GitHub secrets and account settings need a look by hand (see [Cost](../tasks/README.md#cost)).
 - `lib/lint-skills.sh` — checks `SKILL.md` frontmatter and required sections (`segoy doctor --skills`).
 - `lib/sync.sh` — `segoy sync`: update a repo's kit files from this Segoy.
 - The `segoy` block validator lives in `kit/common/.claude/scripts/protocol.sh` (vendored everywhere; `segoy doctor --protocol` runs it).

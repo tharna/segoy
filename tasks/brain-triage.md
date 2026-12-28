@@ -18,6 +18,7 @@ Triages every new capture in the brain repo. Skill: `segoy-triage` (in the brain
 ## Prompt
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run the segoy-triage skill for the issue in the GitHub trigger context.
 Follow .claude/skills/segoy-triage/SKILL.md exactly, including its preconditions.
 ```

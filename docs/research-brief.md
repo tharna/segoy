@@ -12,7 +12,7 @@ Date: 2026-11-14. Purpose: ground the Segoy/Roke design in what exists today. Ea
 |---|---|---|
 | Cloud sessions (Claude Code on the web) | A Claude Code session on Anthropic-managed VMs working on a GitHub repo. Can be started from browser, the mobile app's Code tab, desktop, or `claude --cloud`. Sessions persist and can be steered from the phone. Included in Pro/Max/Team usage limits. | The runtime for all Segoy agents. |
 | Cloud scheduled tasks (formerly routines; research preview) | A saved prompt + one or more repos + connectors, started by a schedule, an API call, or a GitHub event (pull request, release, issue events). Runs in auto mode. Pushes to `claude/`-prefixed branches by default. Minimum schedule interval is one hour; hourly caps on runs and webhook events. | The automation backbone: "issue opened in Roke" → triage; "plan PR merged" → implement. |
-| Claude Code GitHub Action (`anthropics/claude-code-action@v1`) | Runs Claude Code inside GitHub Actions; responds to `@claude` in issues/PRs or runs a prompt on any workflow event. Needs an API key or OAuth token as a repo secret. | Fallback automation path if scheduled tasks change or hit caps. |
+| Claude Code GitHub Action (`anthropics/claude-code-action@v1`) | Runs Claude Code inside GitHub Actions; responds to `@claude` in issues/PRs or runs a prompt on any workflow event. Needs a credential as a repo secret; Segoy allows only a subscription OAuth token (ADR-027). | Fallback automation path if scheduled tasks change or hit caps, never with an API key. |
 | Auto-fix for pull requests | A cloud session watches a PR and reacts to CI failures and review comments. Requires the Claude GitHub App on the repo. | Review loop: comment on a PR from the phone, agent fixes. |
 | Projects (public beta, Pro/Max) | One coordinating conversation that starts parallel cloud "threads" across repos, with project instructions and project memory. Threads load each repo's `CLAUDE.md` and `.claude/rules/`, but **not** repo skills, hooks, `.mcp.json`, or `.claude/settings.json`. | Optional cockpit for a human-driven burst of work. Not the backbone, because repo-committed skills and hooks do not load there. |
 | Extension layers | `CLAUDE.md` (always-on context), skills (on-demand procedures), subagents (isolated context), hooks (deterministic scripts on lifecycle events), MCP (external tools), plugins (packaging of all of these). | Segoy is, physically, a set of these files plus templates. |
@@ -30,7 +30,7 @@ Important detail on what loads where:
 
 1. Distribute Segoy by **vendoring files into each repo** (`.claude/skills`, `.claude/agents`, `.claude/settings.json`, `CLAUDE.md`), not by relying on plugin install. A plugin/marketplace manifest can be added later as a second channel.
 2. Prefer **single-repo sessions**; they have the best-documented loading behaviour.
-3. Use **scheduled tasks with GitHub triggers** as the event bus, and keep task prompts as versioned text in the Segoy repo so they can be recreated or moved to the GitHub Action.
+3. Use **scheduled tasks with GitHub triggers** as the event bus, and keep task prompts as versioned text in the Segoy repo so they can be recreated or moved to the GitHub Action (with a subscription OAuth token only, ADR-027).
 4. GitHub issues, labels, and PRs are the UI. All of them work from the GitHub and Claude mobile apps, which satisfies "capture by phone, text".
 
 ### 1.2 Spec-driven development (SDD)

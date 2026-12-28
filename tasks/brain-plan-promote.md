@@ -17,6 +17,7 @@ Turns a merged spec into the Gate 1 PR in one project repo. Skills: `segoy-plan`
 ## Prompt
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run segoy-plan for the merged spec PR in the GitHub trigger context, then segoy-promote
 in this same run. Follow .claude/skills/segoy-plan/SKILL.md and
 .claude/skills/segoy-promote/SKILL.md (in the brain checkout) exactly. The leak check

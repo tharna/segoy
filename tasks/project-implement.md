@@ -15,6 +15,7 @@ Build the approved plan after Gate 1, and revise the Gate 2 PR on your comments.
 ## Prompt (both)
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run the segoy-implement skill for the pull request in the GitHub trigger context
 (build mode for a merged segoy:plan PR, revise mode for a segoy:impl PR labelled
 answered). Without a trigger context, use its Run now rule.
