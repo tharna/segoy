@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "segoy": "0.2.0+959f249",
+  "segoy": "0.3.0+bc3ab87",
   "kit": "project",
   "files": {
     ".claude/scripts/leak-guard.sh": "637e48108fd421ae5cd91d056114d53d2e9fa891",
@@ -22,6 +22,6 @@
     ".claude/scripts/protocol.sh": "e39a3644211a0dea05f5bedd15ab3e29e18ed781",
     ".claude/skills/segoy-sync/SKILL.md": "e29f6cd403ff9c527000a0fb9189a6e58cad7f69",
     ".claude/scripts/brain-lint.sh": "2031dd97dc5c50dbff9b64ecadaddbfeb3d14718",
-    ".claude/scripts/catch-up.sh": "63eec4beb9a9edde98c6ce6d9ae57840eff2b4ea"
+    ".claude/scripts/catch-up.sh": "0796d4df491d0f24eb80490e02d63d314c98965b"
   }
 }

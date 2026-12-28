@@ -20,6 +20,8 @@
 # left no trace: no result PR in any state and no failed or stopped run comment. After a closed
 # result or a failed run, only the owner restarts it: a comment whose first line is "retry" on
 # the PR that starts the step, or the answer "replan" in the brain.
+# gate-sync also lists merged segoy:retro PRs with a `report` block (an external builder's,
+# protocol 3.11), broken ones too. A retro without one is from Segoy's own builder.
 
 set -u
 
@@ -135,6 +137,11 @@ def said: by_owner and (runs | length == 0);
 def idea: [.title | capture("\\((?<id>I-[0-9]{8}-[0-9]+)\\)\\s*$").id][0];
 def has_label(l): any(.labels[]?; .name == l);
 def merged: .pull_request.merged_at;
+# reports: the text of each `report` block, readable or not. Examples in a four-backtick fence do not count.
+def reports: ("\n" + (.body // "") | gsub("\r"; "") | gsub("\n````[^\n]*\n[\\s\\S]*?\n````[^\n]*"; "")) | split("\n```segoy\n")[1:]
+  | map(split("\n```")[0] | select(test("\\bkind\"?\\s*:\\s*\"?report\\b")));
+def final_report: idea as $id | reports | length == 1
+  and (.[0] | (fromjson? // null) | type == "object" and .final == true and .idea == $id);
 def failed(skills): [.[] | select(agent) | select(any(runs[]; (.skill // "" | tostring | ltrimstr("segoy-")) as $s
   | (skills | index($s)) and (.outcome == "failed" or .outcome == "stopped"))) | .created_at] | max;
 def retried: [.[] | select(said and (.body // "" | test("^\\s*/?retry\\s*[.!]?\\s*(\\n|$)"; "i"))) | .created_at] | max;
@@ -248,7 +255,10 @@ respond)
 plan)
   paused "$brain"; paused "$project"
   fetch "$T/src" "repos/$brain/issues?state=closed&labels=segoy:spec,target:${project#*/}"
-  fetch "$T/res" "repos/$project/issues?state=all&labels=segoy:plan"
+  # The result is a segoy:plan PR, or a segoy:product PR for an external builder.
+  fetch "$T/plans" "repos/$project/issues?state=all&labels=segoy:plan"
+  fetch "$T/products" "repos/$project/issues?state=all&labels=segoy:product"
+  jq -s add "$T/plans" "$T/products" > "$T/res" || die "cannot read the plan PRs of $project"
   q "$T/list" "$CANDIDATES" --argjson replan true --slurpfile res "$T/res" "$T/src"
   if [ -s "$T/list" ]; then
     idea_issues "$brain" triaged specced needs-input
@@ -308,11 +318,14 @@ implement|retro)
 
 gate-sync)
   paused "$brain"
-  fetch "$T/plans" "repos/$project/issues?state=closed&labels=segoy:plan"
-  fetch "$T/impls" "repos/$project/issues?state=closed&labels=segoy:impl"
+  for l in plan product impl retro; do
+    fetch "$T/$l" "repos/$project/issues?state=closed&labels=segoy:$l"
+  done
   # shellcheck disable=SC2016
-  q "$T/closed" '[($plans[0][] | .gate = "promoted"), ($impls[0][] | .gate = "building") | .idea = idea
-    | select(.pull_request and .idea and (.closed_at | due))]' -n --slurpfile plans "$T/plans" --slurpfile impls "$T/impls"
+  q "$T/closed" '[(($plan[0] + $product[0])[] | .gate = "gate1"), ($impl[0][] | .gate = "gate2"),
+      ($retro[0][] | select(merged and (reports | length > 0)) | .gate = (if final_report then "final" else "report" end))
+    | .idea = idea | select(.pull_request and .idea and (.closed_at | due))]' -n --slurpfile plan "$T/plan" \
+    --slurpfile product "$T/product" --slurpfile impl "$T/impl" --slurpfile retro "$T/retro"
   if [ "$(jq length "$T/closed")" -gt 0 ]; then
     since=$(jq -nr --argjson t "$((now - MAX_AGE))" '$t | todateiso8601')
     fetch "$T/c" "repos/$brain/issues/comments?since=$since"
@@ -325,12 +338,15 @@ gate-sync)
       | "\(.closed_at) \(.gate) \(.idea) \(.html_url)"' --slurpfile c "$T/c" --arg project "$project" "$T/closed"
     if [ -s "$T/list" ]; then
       idea_issues "$brain" promoted building
-      # The issue must be in the state the gate expects. Gate 2 may follow a Gate 1 that is synced just before it.
+      # The issue must be in the state the PR expects. Gate 2 and reports may follow a Gate 1 that is
+      # synced just before them, and a report that is not the last one leaves the idea in building.
       awk 'NR == FNR { state[$1] = $2; next }
-           state[$3] == $2 { print $1, "gate-sync", $3, $4; state[$3] = $2 == "promoted" ? "building" : "" }' \
+           state[$3] == ($2 == "gate1" ? "promoted" : "building") {
+             print $1, "gate-sync", $3, $4
+             state[$3] = $2 == "gate1" || $2 == "report" ? "building" : "" }' \
         "$T/ideas" "$T/list" > "$T/todo"
     fi
   fi
-  finish "every closed gate PR is in the brain" 5
+  finish "every closed gate PR and report is in the brain" 5
   ;;
 esac

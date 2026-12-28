@@ -41,6 +41,8 @@ def ran(at; skill; outcome; id): said(at; "Done." + block({v: 1, kind: "run", sk
 def by(who): .user.login = who;
 def idea(n; id; state): {items: [issue(n; ["kind:idea", "state:" + state]; "2025-12-20T00:00:00Z")],
   comments: {"\(n)": [ran("2025-12-20T00:10:00Z"; "segoy-triage"; "ok"; id)]}};
+def report(id; final): {v: 1, kind: "report", idea: id, finished: ["x"], version: "1", final: final, proposals: []};
+def retro(n; id; at; text): merged(n; "segoy:retro"; id; at) | .body = text;
 def paused: issue(99; ["segoy:paused"]; "2025-01-01T00:00:00Z");
 def w(brain; app): {"example/brain": ({items: [], comments: {}} + brain), "example/app": ({items: [], comments: {}} + app)};
 def day(n): "2026-01-\(if n < 10 then "0" else "" end)\(n)T08:00:00Z";
@@ -113,6 +115,14 @@ t "replan after a closed plan PR, spec merged long ago" plan "$RP"'w(idea(1; A; 
   {items: [closed(7; "segoy:plan"; A; day(9))]})' "todo plan I-20260101-1 u/5 since 2026-01-10T08:00:00Z"
 t "replanned, and that plan was closed too" plan "$RP"'w(idea(1; A; "specced") | with({'"$SPEC"'}) | .comments["1"] += [dec(day(9))];
   {items: [closed(7; "segoy:plan"; A; day(8)), closed(8; "segoy:plan"; A; day(10))]})' nothing
+for s in open merged closed; do
+  case $s in open) at='day(9)' ;; *) at='day(10)' ;; esac
+  t "product PR exists ($s)" plan "$P"' | .["example/app"].items = ['"$s"'(7; "segoy:product"; A; '"$at"')]' nothing
+done
+t "replan after a closed product PR, spec merged long ago" plan "$RP"'w(idea(1; A; "specced") | with({items: [spec(5; A; "2025-11-01T00:00:00Z")]}) | .comments["1"] += [dec(day(10))];
+  {items: [closed(7; "segoy:product"; A; day(9))]})' "todo plan I-20260101-1 u/5 since 2026-01-10T08:00:00Z"
+t "unparked after a closed product PR, nobody asked for a new plan" plan "$merge"'w(idea(1; A; "triaged") | with({'"$SPEC"'});
+  {items: [closed(7; "segoy:product"; A; day(10))]})' nothing
 t "two missed merges, oldest first" plan "$merge"'w(idea(1; A; "triaged") | with(idea(2; B; "specced")) | with({items: [spec(5; A; day(9)), spec(6; B; day(8))]}); {})' \
   "todo plan I-20260102-1 u/6 since 2026-01-08T08:00:00Z
 waiting 1"
@@ -139,6 +149,39 @@ t "six closed, five now" gate-sync 'def id($n): "I-2026010\($n)-1"; w({items: [r
   {items: [range(1; 7) as $n | merged(10 + $n; "segoy:plan"; id($n); day($n))]})' "$(
   for n in 1 2 3 4 5; do echo "todo gate-sync I-2026010$n-1 u/1$n since 2026-01-0${n}T08:00:00Z"; done; echo "waiting 1")"
 t "paused" gate-sync "$G"' | .["example/brain"].items += [paused]' paused
+
+# External builder: product plans and reports (#55).
+g7="todo gate-sync I-20260101-1 u/7 since 2026-01-09T08:00:00Z"
+g8="todo gate-sync I-20260101-1 u/8 since 2026-01-10T08:00:00Z"
+t "missed product merge" gate-sync 'w(idea(1; A; "promoted"); {items: [merged(7; "segoy:product"; A; day(9))]})' "$g7"
+t "missed product close" gate-sync 'w(idea(1; A; "promoted"); {items: [closed(7; "segoy:product"; A; day(9))]})' "$g7"
+t "product merge already in the brain" gate-sync 'w(idea(1; A; "building"); {items: [merged(7; "segoy:product"; A; day(9))]})' nothing
+# r DESC STATE BODY EXPECTED — one merged retro with BODY (jq) for an idea in STATE.
+r() { t "$1" gate-sync "w(idea(1; A; \"$2\"); {items: [retro(7; A; day(9); $3)]})" "$4"; }
+r "final report" building '"Text." + block(report(A; true))' "$g7"
+r "report that is not the last one" building '"Text." + block(report(A; false))' "$g7"
+r "report with Windows line ends" building 'block(report(A; true)) | gsub("\n"; "\r\n")' "$g7"
+r "report that is not valid JSON" building '"\n```segoy\n{\"kind\": \"report\", \"final\": tru\n```\n"' "$g7"
+r "report for another ID" building 'block(report(B; true))' "$g7"
+r "Segoy'\''s own retro" building 'ran(day(9); "segoy-retro"; "ok"; A).body' nothing
+r "own retro that shows a report as an example" building '"\n````markdown" + block(report(A; true)) + "````\n" + ran(day(9); "segoy-retro"; "ok"; A).body' nothing
+r "own retro without any block" building '"The report kind is not used."' nothing
+r "retro with no body" building null nothing
+r "report while the idea is parked" parked 'block(report(A; false))' nothing
+r "report while the idea waits for an answer" needs-input 'block(report(A; true))' nothing
+t "report closed without merging" gate-sync 'w(idea(1; A; "building"); {items: [retro(7; A; day(9); block(report(A; true))) | .pull_request.merged_at = null]})' nothing
+t "fresh report" gate-sync 'w(idea(1; A; "building"); {items: [retro(7; A; fresh; block(report(A; true)))]})' nothing
+two() { echo "{items: [retro(8; A; day(10); block(report(A; $2))), retro(7; A; day(9); $1)]}"; }
+t "two reports, in order" gate-sync "w(idea(1; A; \"building\"); $(two 'block(report(A; false))' true))" "$g7
+$g8"
+t "report after a broken one" gate-sync "w(idea(1; A; \"building\"); $(two 'block(report(B; true))' true))" "$g7
+$g8"
+t "nothing after the last report" gate-sync "w(idea(1; A; \"building\"); $(two 'block(report(A; true))' false))" "$g7"
+t "first report recorded, second missed" gate-sync "w(idea(1; A; \"building\") | .comments[\"1\"] += [ran(day(9); \"segoy-gate-sync\"; \"ok\"; A) | .body += \"https://github.com/example/app/pull/7\"]; $(two 'block(report(A; false))' false))" "$g8"
+t "broken report recorded once" gate-sync 'w(idea(1; A; "building") | .comments["1"] += [ran(day(9); "segoy-gate-sync"; "failed"; A) | .body += "https://github.com/example/app/pull/7"];
+  {items: [retro(7; A; day(9); block(report(B; true)))]})' nothing
+t "product merge and report both missed, in order" gate-sync 'w(idea(1; A; "promoted"); {items: [retro(8; A; day(10); block(report(A; true))), merged(7; "segoy:product"; A; day(9))]})' "$g7
+$g8"
 
 # --- implement and retro: the same rules, one step further ----------------------------------
 for m in implement retro; do

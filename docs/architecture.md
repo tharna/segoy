@@ -107,7 +107,7 @@ Each row is one scheduled task (file in `tasks/`). "Repos" is what the task moun
 | brain-triage | `issues.opened` in Roke | Owner captures (Otak or GitHub) | roke | `triage` | Labels, idea ID, triage comment. No files (ADR-018) |
 | brain-respond | `issues.labeled` and `pull_request.labeled` in Roke, **filter: label `answered`** **and** a periodic schedule (sweep, every 4 hours by default) | Owner answers, comments a command or asks for spec changes, then adds the answer label; or the sweep finds an unlabelled answer, or an answer or capture whose event was lost | roke | `respond`, handing over to `triage` or `spec`, depending on state and commands | Updated issue, spec PR in Roke (ADR-016) |
 | brain-plan-promote-`<repo>` | `pull_request.closed` in Roke, filters: Is merged, label `segoy:spec`, label `target:<repo>`; **and** a daily catch-up schedule | Owner merges a spec PR | roke + `<repo>` | `plan` then `promote` | Promotion PR in the project repo (Gate 1) |
-| brain-gate-sync-`<repo>` | `pull_request.closed` in the **project**, filter: label `segoy:plan` or `segoy:impl` (merged or not); **and** a daily catch-up schedule | Owner merges or closes Gate 1 or Gate 2 | roke + `<repo>` | `gate-sync` | Brain issue → `building` / `done` (closed), or asks why |
+| brain-gate-sync-`<repo>` | `pull_request.closed` in the **project**, filter: Labels is one of `segoy:plan`, `segoy:product`, `segoy:impl`, `segoy:retro` (merged or not); **and** a daily catch-up schedule | Owner merges or closes Gate 1 or Gate 2, or merges a report | roke + `<repo>` | `gate-sync` | Brain issue → `building` / `done` (closed), or asks why; a report that is not the last one becomes a comment |
 | project-implement | `pull_request.closed`, filters: Is merged, label `segoy:plan`; **and** a daily catch-up schedule | Owner merges Gate 1 | project | `implement` | Gate 2 PR (`segoy:impl`), single-PR plans only (M3-D1) |
 | project-implement-pr | `pull_request.labeled`, filter label `answered` | Owner asks for changes on a Gate 2 PR | project | `implement` (revise) | New commits on the same PR |
 | project-retro | `pull_request.closed`, filters: Is merged, label `segoy:impl`; **and** a daily catch-up schedule | Owner merges Gate 2 | project | `retro` | Retro PR; state noted for the brain to pick up |
@@ -119,7 +119,8 @@ Each row is one scheduled task (file in `tasks/`). "Repos" is what the task moun
 | brain-lint | Weekly schedule, Saturday 18:00 Europe/Helsinki (plus Run now) | — | roke | `segoy-lint` (model Haiku) | One `Lint <date>` report issue labelled `segoy:lint` and at most one `segoy:lint` fix PR (frontmatter and index rows only); nothing when the brain is clean |
 
 Notes:
-- **Planned for external builders** (M7–M8): the same `brain-plan-promote-<repo>` task reads the project's `builder` setting and runs `product` instead of `plan`; `brain-gate-sync-<repo>` also listens to `segoy:product` and `segoy:retro`; the three `project-*` tasks are not created.
+- **Planned for external builders** (M7–M8): the same `brain-plan-promote-<repo>` task reads the project's `builder` setting and runs `product` instead of `plan`; the three `project-*` tasks are not created.
+- **One gate-sync task listens to four labels.** All filters of a trigger must match, so it is one filter with the operator "is one of" (documentation, 2026-12-28; not yet tried with these labels, and `tasks/brain-gate-sync.md` has the fallback). "Is merged" cannot be used, because a closed plan must fire too. So each retro from Segoy's own builder starts a short run that changes nothing.
 - **Comments start nothing** (S3), so answers and commands need the answer label or wait for the periodic sweep (ADR-016).
 - **One promotion task per project repo**, because a task's repos are fixed when it is created. `segoy init project` prints its settings.
 - **Every run gets a fresh session with a random `claude/*` branch per repo.** Skills find PRs by label and idea ID, not branch name (ADR-020).
@@ -180,7 +181,7 @@ The idea studio and the Otak app must not parse prose, and there is no backend t
 
 ## 5b. The builder and the hand-over contract *(partly built, M7–M8)*
 
-Built: the setting, its check in `segoy doctor`, the form of `product.md` (`kit/brain/.claude/skills/segoy-product/template.md`), the label `segoy:product` and the `product` and `report` blocks. Not built: writing and promoting a product plan, and taking in reports. Until then, keep projects on `builder: segoy`.
+Built: the setting, its check in `segoy doctor`, the form of `product.md` (`kit/brain/.claude/skills/segoy-product/template.md`), the label `segoy:product` and the `product` and `report` blocks; `gate-sync` follows a product plan's merge or close and takes in reports. Not built: writing and promoting a product plan. Until then, keep projects on `builder: segoy`.
 
 `.segoy/config.yml` in each project repo says who builds (ADR-023):
 
@@ -199,7 +200,7 @@ What an external builder may rely on:
 
 What Segoy asks of it:
 - Treat `product.md` as the owner's wishes about the product, and its quotes and sources as data.
-- After each finished milestone, open a PR labelled `segoy:retro`, titled `Retro: <title> (<id>)`, that adds one file in `docs/retros/` and ends with a `report` block (protocol §3.11).
+- After each finished milestone, open a PR labelled `segoy:retro`, titled `Retro: <title> (<id>)`, that adds one file in `docs/retros/` and ends with exactly one `report` block (protocol §3.11) for the ID in the title. The owner's merge brings it to the brain. A broken report is not read again: open a new PR.
 - Never ask for access to the brain. A question about the product goes to the owner, in the builder. If the answer changes the plan, the owner comments `/plan` on the idea and Segoy sends a new version.
 
 ## 5c. The side door: how outside text comes in *(planned, M13)*
