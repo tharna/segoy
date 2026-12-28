@@ -101,6 +101,8 @@ blocks "message with quotes, then a second repo" "git commit -m \"\$(cat <<'EOF'
 it's \"x\"
 EOF
 )\" && cd '../other repo' && git commit -m y" "LEAK o.md:1"
+# shellcheck disable=SC2016  # literal shell text
+blocks "\$'...' quoting, then another repo" "echo \$'it\\'s' && cd '../other repo' && git commit -m x" "LEAK o.md:1"
 allows "subshell cd does not leak out" "(cd '../other repo'); git commit -m x"
 # shellcheck disable=SC2016  # the hook must see the variable
 for c in 'git -C "$DIR" commit -m x' 'cd $DIR && git commit' 'git -C $(pwd) commit' 'GIT_DIR=/x git commit' 'git --git-dir=/x commit'; do
@@ -124,6 +126,33 @@ allows "deleting a file" "git commit -m x"
 clean
 git -C "$T/p" update-index --add --cacheinfo "160000,$(git -C "$T/other repo" rev-parse HEAD),mod"
 allows "a submodule" "git commit -m x"
+
+# --- repo states
+clean; git -C "$T/p" worktree add -q "$T/wt" -b wt; leak "$T/wt/w.md"; git -C "$T/wt" add w.md
+blocks "linked worktree" "git -C ../wt commit -m x" "LEAK w.md:1"
+allows "clean repo while its worktree has a leak" "git commit -m x"
+clean; leak "$T/p/ita.md"; git -C "$T/p" add -N ita.md
+blocks "git add -N, then commit -a" "git commit -am x" "LEAK ita.md:1"
+clean; git -C "$T/p" config diff.relative true; leak "$T/p/top.md"; git -C "$T/p" add top.md
+cwd=$T/p/sub
+blocks "diff.relative, from a subfolder" "git commit -m x" "LEAK top.md:1"
+cwd=$T/p; git -C "$T/p" config --unset diff.relative
+git init -q "$T/first"; leak "$T/first/a.md"; git -C "$T/first" add a.md
+blocks "first commit of a repo" "git -C ../first commit -m x" "LEAK a.md:1"
+clean; git -C "$T/p" checkout -q -b side; echo side > "$T/p/base.md"; git -C "$T/p" commit -qam side
+git -C "$T/p" checkout -q -b mine HEAD~1; echo mine > "$T/p/base.md"; git -C "$T/p" commit -qam mine
+git -C "$T/p" merge -q side >/dev/null 2>&1; echo both > "$T/p/base.md"
+allows "concluding a merge" "git add base.md && git commit -m x"
+leak "$T/p/base.md"
+blocks "concluding a merge with a leak" "git add base.md && git commit -m x" "LEAK base.md:2"
+git -C "$T/p" merge --abort
+
+# --- without timeout (macOS), the check still runs
+clean; leak "$T/p/new.md"; git -C "$T/p" add new.md
+mkdir "$T/notimeout"
+for c in sh cat dirname git jq awk sed sort grep mktemp rm mkdir xargs cut; do ln -s "$(command -v "$c")" "$T/notimeout/$c"; done
+jq -n --arg d "$cwd" '{cwd: $d, tool_input: {command: "git commit -m x"}}' | PATH=$T/notimeout sh "$HOOK" > "$T/out" 2>&1
+blocked "no timeout command" $? "LEAK new.md:1"
 
 # --- settings: what the script cannot catch itself
 : > "$T/out"

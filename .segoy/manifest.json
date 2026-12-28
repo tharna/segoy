@@ -1,11 +1,11 @@
 {
   "v": 1,
-  "segoy": "0.2.0+2e1b52c",
+  "segoy": "0.2.0+811ec8c",
   "kit": "project",
   "files": {
     ".claude/scripts/leak-guard.sh": "965263f3c01d6b2e21d426965b445089c50597f6",
     ".claude/scripts/strip-private.sh": "df453cbbc0fb9aeec9047d2d7945ba2c3766321d",
-    ".claude/hooks/leak-check-commit.sh": "2681923db435099634fbc0d95e9e52a6572c48a1",
+    ".claude/hooks/leak-check-commit.sh": "dc98684ebfcbff6d8a7e39403e7866b02c3ad4ab",
     ".claude/scripts/project-leak-check.sh": "12e2a54cb30665667b6ec05d76afe10f822e4561",
     ".claude/settings.json": "e43aaeed51f2bb9172ad07f15633c424665975f8",
     ".github/workflows/segoy-leak-check.yml": "823734ae38adcef996b10ddb3aa0c4540cbb2f67",

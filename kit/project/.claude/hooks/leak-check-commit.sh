@@ -66,6 +66,15 @@ found=$(printf '%s\n' "$cmd" | CWD=$cwd awk '
     return i
   }
   function squote(i,   e) { e = index(substr(s, i), "\047"); return e ? i + e : n + 2 }
+  function ansi(i,   c) {               # after "$" and a single quote, where a backslash escapes
+    while (i <= n) {
+      c = substr(s, i, 1)
+      if (c == "\\") i += 2
+      else if (c == "\047") return i + 1
+      else i++
+    }
+    return n + 2
+  }
   function dquote(i,   c) {             # after the opening quote; returns the place after the closing one
     while (i <= n) {
       c = substr(s, i, 1)
@@ -81,6 +90,7 @@ found=$(printf '%s\n' "$cmd" | CWD=$cwd awk '
     while (i <= n) {
       c = substr(s, i, 1)
       if (c == "\\") i += 2
+      else if (substr(s, i, 2) == "$\047") i = ansi(i + 2)
       else if (c == "\047") i = squote(i + 1)
       else if (c == "\"") i = dquote(i + 1)
       else if (substr(s, i, 2) == "<<") i = heredoc(i)
@@ -130,7 +140,8 @@ found=$(printf '%s\n' "$cmd" | CWD=$cwd awk '
       if (c == "\\") {
         if (substr(s, i + 1, 1) != "\n") { word = word substr(s, i + 1, 1); inword = 1 }
         i += 2
-      } else if (c == "\047") {
+      } else if (substr(s, i, 2) == "$\047") { i = ansi(i + 2); inword = isdyn = 1 }
+      else if (c == "\047") {
         e = squote(i + 1); word = word substr(s, i + 1, e - i - 2); inword = 1; i = e
       } else if (c == "\"") {
         e = dquote(i + 1); t = substr(s, i + 1, e - i - 2); inword = 1; i = e
