@@ -217,7 +217,7 @@ M0 to M4 are done and M5 is partly built (`docs/bootstrap-plan.md`). What is lef
 
 - **M7 Boundaries and guardrails**: the builder setting, the hand-over contract, catch-up runs, cost and leak guards.
 - **M8 One full loop**: research, product plan, promotion, report; one real idea all the way.
-- **M9 Learning**: the learning loop run live, "Ask Roke", project pages, goals (the rest of M5 and M6).
+- **M9 Learning**: the learning loop checked on real runs, "Ask Roke", project pages, goals (the rest of M5 and M6).
 - **M10 Idea studio: see and decide**.
 - **M11 Idea studio: shape and name**.
 - **M12 Otak: ready to be built**.

@@ -11,7 +11,7 @@ Version 1.0, 2026-12-28. What is being built from here on. What came before (M0 
 | Capture, triage, questions, spec | Works, used on real ideas |
 | Technical plan, Gate 1, Segoy's own builder, Gate 2, retro | Works, used on Segoy itself |
 | Sync of the kit into other repos | Works |
-| Weekly review, ingest, lint | Built, never run on a real brain |
+| Weekly review, ingest, lint | Built and running on their schedules; results not yet checked against the documents |
 | Asking the brain, project pages | Not built |
 | Product plan for an external builder, reports from it | Not built |
 | Idea studio | Mockups only |
@@ -63,7 +63,7 @@ One real idea goes from a sentence to working software through an external build
 
 ### M9 Learning
 
-The brain learns by itself: weekly review, knowledge and lint run live, it knows what has been built, and it can be asked. The rest of M5 and M6.
+The brain learns by itself: weekly review, knowledge and lint do what they promise, it knows what has been built, and it can be asked. The rest of M5 and M6.
 
 **Done when:** Two weekly reviews in a row each contain at least one change to the ways of working that the owner accepts.
 
@@ -71,7 +71,7 @@ The brain learns by itself: weekly review, knowledge and lint run live, it knows
 
 | Issue | What | Size | Waits for |
 |---|---|---|---|
-| [#64](https://github.com/tharna/segoy/issues/64) | Run the weekly review, ingest and lint live | S | — |
+| [#64](https://github.com/tharna/segoy/issues/64) | Check the weekly review, ingest and lint on real runs | S | — |
 | [#65](https://github.com/tharna/segoy/issues/65) | Keep a page for what each project is now | S | [#62](https://github.com/tharna/segoy/issues/62), [#64](https://github.com/tharna/segoy/issues/64) |
 | [#66](https://github.com/tharna/segoy/issues/66) | Ask the brain a question | S | [#64](https://github.com/tharna/segoy/issues/64) |
 | [#67](https://github.com/tharna/segoy/issues/67) | Measure how often the brain answers instead of the owner | S | [#64](https://github.com/tharna/segoy/issues/64) |
@@ -149,7 +149,7 @@ Agents cannot do these. Each is also in its issue under *Steps for the owner*.
 - [#57](https://github.com/tharna/segoy/issues/57): Check once that usage credits are off, and that no cloud environment has an API key.
 - [#63](https://github.com/tharna/segoy/issues/63): Choose the idea, approve the plan, and set `builder: external` in the project.
 - [#63](https://github.com/tharna/segoy/issues/63): The builder must be able to read `product.md` and write a report. That is work in the builder, not here.
-- [#64](https://github.com/tharna/segoy/issues/64): Run `segoy sync` in the brain, create the three tasks, and add the first notes under `knowledge/raw/`.
+- [#64](https://github.com/tharna/segoy/issues/64): Add the first notes under `knowledge/raw/`, and give the agent access to the brain for this issue, or do the check in a session on the brain.
 - [#69](https://github.com/tharna/segoy/issues/69): Make a fine-grained token for the brain and one project, and try the page on your phone.
 - [#70](https://github.com/tharna/segoy/issues/70): Look at the preview and approve it before the next issue starts.
 - [#75](https://github.com/tharna/segoy/issues/75): Use it on your own phone for a day.
