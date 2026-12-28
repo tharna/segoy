@@ -2,6 +2,14 @@
 
 One file per scheduled task: the trigger, the repos it mounts, the exact settings to enter, and a prompt that only holds the preflight line (see [Cost](#cost)) and says which skill to run. Procedure belongs in `kit/**/SKILL.md`, not here. See `docs/architecture.md` §4.
 
+## Catch-up runs
+
+A run over the usage limit is refused, and an event over a cap is dropped; neither is queued. So each task that an event starts also looks, once a day, for work that should have started (ADR-027). The sweep of `brain-respond` does it for triage and answers.
+
+- Add the schedule beside the GitHub trigger of the same task; a task can have both. The hours in the task files are an example: keep them apart, at a time when you do not work with Claude, and in the order gate-sync, plan-promote, implement, retro.
+- An empty catch-up run needs at most five tool calls. It runs `.claude/scripts/catch-up.sh`, which only reads GitHub, and stops.
+- **Run now** is a catch-up run too, so it leaves a merge alone for 2 hours unless you comment `retry` on that PR.
+
 ## Cost
 
 Every run is paid by the Claude subscription and nothing else (ADR-027). Claude Code's rules on credits change; this section was checked on 2026-12-28 against [scheduled tasks](https://code.claude.com/docs/en/routines), [models](https://code.claude.com/docs/en/model-config) and [authentication](https://code.claude.com/docs/en/authentication).

@@ -33,5 +33,6 @@ own head branch in this repository. Never push to the default branch.
 ## Notes
 - The label is what starts the task; a comment alone starts nothing (ADR-016). From GitHub mobile, add `answered` after replying.
 - Labels set by skills (`state:*`, `kind:*`, `target:*`) also fire `issues.labeled` (observed in M1 staging). The filter matches when the item **has** the `answered` label, not only when `answered` is the label just added (M2 staging). So `segoy-respond` removes `answered` first, before changing any other label; otherwise its own label changes start a second run.
+- The sweep is also the catch-up run for `brain-triage`: it triages captures 2 hours to 14 days old that no run has touched, at most 5 per sweep.
 - The sweep exits without posting when there is nothing to do. Each sweep is still one short run on your plan, which is why the default is every 4 hours rather than hourly.
 - The skill handles answers, `defaults`, `/park`, `/unpark`, `/reject`, confirmations of `me:` captures, `/spec` (runs `segoy-spec`, which opens the spec PR; answers in the same reply are kept), a fully answered `kind:task` issue (goes straight to `segoy-spec` without `/spec`) and comments on spec PRs (revised by `segoy-spec`). From M2 it writes files through `segoy-spec`, so the model matters more: keep Sonnet or use Opus.

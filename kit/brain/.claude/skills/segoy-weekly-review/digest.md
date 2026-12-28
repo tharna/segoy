@@ -49,4 +49,5 @@ Leftover `(proposed; ` markers removed from bullets already on the default branc
 
 ## Stats
 - Runs: <n> · Questions asked: <n> · Assumptions made: <n> · Gate PRs merged: <n>
+- Started by catch-up (no event started them): <n> (<skill> <idea ID>, …)
 ````

@@ -4,7 +4,7 @@ description: Use in the brain-plan-promote task after the owner merged a segoy:s
 ---
 ## Inputs
 - The merged brain PR from the `<github-trigger-context>` block (event `pull_request.closed`, merged, labels `segoy:spec` and `target:<repo>`).
-- **Run now** (no trigger context): the most recently merged brain PR labelled `segoy:spec` and `target:<mounted project>` whose idea has no `segoy:plan` PR in the project yet. If there is none, exit quietly.
+- **Catch-up** (no trigger context: the daily schedule, or Run now): run `<brain>/.claude/scripts/catch-up.sh plan` (it also checks for a pause). Do this before reading anything else. On `paused:` or `nothing:`, end the run at once: post nothing, change nothing. Otherwise the `todo` line names the idea and its merged spec PR; plan that one idea and leave any `waiting` ones to later runs. If the script is missing or exits with an error, end the run with that error as its result: an error is not "nothing to do". Every `run` block of a catch-up run carries `"trigger": "catch-up"`. The script skips a merge younger than 2 hours, a closed plan PR and a failed run; the owner restarts those with `replan` in the brain or a `retry` comment on the spec PR. If the script cannot tell which project is mounted, add `--project <owner>/<repo>`.
 - Two checkouts side by side in the session's working directory: the **brain** (the one with `.segoy/config.yml` whose `brain_repo` matches) and the **project** (named like the `target:` label). This is a two-repo session: hooks do not run (ADR-017).
 - The spec: `ideas/<id>-<slug>/spec.md` on the brain's default branch, as merged.
 - The template: `template.md` next to this file.
@@ -12,7 +12,7 @@ description: Use in the brain-plan-promote task after the owner merged a segoy:s
 ## Preconditions (exit quietly if not met)
 - No open issue labelled `segoy:paused` in the brain **or** in the project (protocol §5).
 - The trigger PR is merged and has `segoy:spec` and a `target:` label that names the mounted project repo. With `target:none`, comment once on the idea's issue that the idea is specced and has no code target, then stop.
-- The project repo has no open PR labelled `segoy:plan` whose title ends with this idea's ID (already promoted).
+- The project repo has no open or merged PR labelled `segoy:plan` whose title ends with this idea's ID (already promoted).
 
 ## Procedure
 1. Note the start time. Find both checkouts: `ls` the working directory, and match by `.segoy/config.yml` (brain) and by the target name (project). Pull the brain's default branch so the merged spec is present.
@@ -36,7 +36,7 @@ description: Use in the brain-plan-promote task after the owner merged a segoy:s
 - Nothing is committed, pushed or posted by this skill; `segoy-promote` publishes.
 
 ## Stop conditions and budget
-- About 30 tool calls; read at most about 40 files of the project.
+- An empty catch-up run needs at most 5 tool calls. Otherwise about 30 tool calls; read at most about 40 files of the project.
 - If the project cannot be understood well enough to plan (no build instructions, empty repo with no `CLAUDE.md`), still plan, with an explicit first task "establish build and test commands", and say so in the assumptions.
 - A PoC task group is capped at one short task and one assumption; if it would need more, the assumption is too broad: pick the riskiest part.
 - If the spec is missing on the default branch, stop and comment on the issue with a `run` block (`outcome` `failed`).

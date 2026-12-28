@@ -40,7 +40,7 @@ segoy/
 ├── kit/
 │   ├── common/                  # vendored into every repo
 │   │   └── .claude/
-│   │       └── scripts/leak-guard.sh  strip-private.sh   # no hook: brains hold personal data
+│   │       └── scripts/leak-guard.sh  strip-private.sh  catch-up.sh   # no hook: brains hold personal data
 │   ├── project/                 # vendored into project repos (segoy init project)
 │   │   ├── CLAUDE.md.tmpl       # filled with repo name + brain ways/public, leak-checked
 │   │   ├── .claude/hooks/leak-check-commit.sh  .claude/scripts/project-leak-check.sh
@@ -105,12 +105,12 @@ Each row is one scheduled task (file in `tasks/`). "Repos" is what the task moun
 | Task | Trigger | Started by | Repos | Skill | Output |
 |---|---|---|---|---|---|
 | brain-triage | `issues.opened` in Roke | Owner captures (Otak or GitHub) | roke | `triage` | Labels, idea ID, triage comment. No files (ADR-018) |
-| brain-respond | `issues.labeled` and `pull_request.labeled` in Roke, **filter: label `answered`** **and** a periodic schedule (sweep, every 4 hours by default) | Owner answers, comments a command or asks for spec changes, then adds the answer label; or the sweep finds an unlabelled answer | roke | `triage` → `spec` or `plan`, depending on state and commands | Updated issue, spec PR in Roke (ADR-016) |
-| brain-plan-promote-`<repo>` | `pull_request.closed` in Roke, filters: Is merged, label `segoy:spec`, label `target:<repo>` | Owner merges a spec PR | roke + `<repo>` | `plan` then `promote` | Promotion PR in the project repo (Gate 1) |
-| brain-gate-sync-`<repo>` | `pull_request.closed` in the **project**, filter: label `segoy:plan` or `segoy:impl` (merged or not) | Owner merges or closes Gate 1 or Gate 2 | roke + `<repo>` | `gate-sync` | Brain issue → `building` / `done` (closed), or asks why |
-| project-implement | `pull_request.closed`, filters: Is merged, label `segoy:plan` | Owner merges Gate 1 | project | `implement` | Gate 2 PR (`segoy:impl`), single-PR plans only (M3-D1) |
+| brain-respond | `issues.labeled` and `pull_request.labeled` in Roke, **filter: label `answered`** **and** a periodic schedule (sweep, every 4 hours by default) | Owner answers, comments a command or asks for spec changes, then adds the answer label; or the sweep finds an unlabelled answer, or an answer or capture whose event was lost | roke | `respond`, handing over to `triage` or `spec`, depending on state and commands | Updated issue, spec PR in Roke (ADR-016) |
+| brain-plan-promote-`<repo>` | `pull_request.closed` in Roke, filters: Is merged, label `segoy:spec`, label `target:<repo>`; **and** a daily catch-up schedule | Owner merges a spec PR | roke + `<repo>` | `plan` then `promote` | Promotion PR in the project repo (Gate 1) |
+| brain-gate-sync-`<repo>` | `pull_request.closed` in the **project**, filter: label `segoy:plan` or `segoy:impl` (merged or not); **and** a daily catch-up schedule | Owner merges or closes Gate 1 or Gate 2 | roke + `<repo>` | `gate-sync` | Brain issue → `building` / `done` (closed), or asks why |
+| project-implement | `pull_request.closed`, filters: Is merged, label `segoy:plan`; **and** a daily catch-up schedule | Owner merges Gate 1 | project | `implement` | Gate 2 PR (`segoy:impl`), single-PR plans only (M3-D1) |
 | project-implement-pr | `pull_request.labeled`, filter label `answered` | Owner asks for changes on a Gate 2 PR | project | `implement` (revise) | New commits on the same PR |
-| project-retro | `pull_request.closed`, filters: Is merged, label `segoy:impl` | Owner merges Gate 2 | project | `retro` | Retro PR; state noted for the brain to pick up |
+| project-retro | `pull_request.closed`, filters: Is merged, label `segoy:impl`; **and** a daily catch-up schedule | Owner merges Gate 2 | project | `retro` | Retro PR; state noted for the brain to pick up |
 | *(planned)* listeners: security, components, feedback | Schedules at quiet hours | — | intake | `listen` | Cards in the intake repo (§5c) |
 | *(planned)* brain-proposals | Weekly schedule, before the weekly review | — | roke + intake | `propose` | At most five `state:proposed` issues in Roke; issues in projects for known vulnerabilities |
 | kit-sync | Weekly schedule (plus Run now) | — | segoy + roke + every project | `segoy-sync` | One sync PR per repo whose kit is behind (M4-D3) |
@@ -130,7 +130,8 @@ Notes:
 - **`Pull request → labeled` fires** (M2 T2.5), though one earlier owner `answered` may have been missed (unclear). The `brain-respond` sweep also covers spec PR feedback, as a safety net.
 - **Never trust timestamps written inside `segoy` blocks** for ordering. Skills compare GitHub's `created_at` times (M2 T2.5: a wrong `finished` time made a run skip the owner's reply).
 - **Label filters test the item's current labels** ("has `answered`"), not just the label that was added. A skill that is started by a label must remove that label before it changes any other label (M2 staging).
-- **Hourly and per-account caps** apply. Events over a cap are dropped. Runs over the subscription's limit are refused until the window resets, not queued (documentation, 2026-12-28). Until the catch-up runs exist (ADR-027, planned), the weekly review catches what is stuck.
+- **Hourly and per-account caps** apply. Events over a cap are dropped. Runs over the subscription's limit are refused until the window resets, not queued (documentation, 2026-12-28). The catch-up runs find what was lost.
+- **Catch-up runs** (ADR-027): a run without a trigger context (schedule or Run now) starts with `.claude/scripts/catch-up.sh <respond|plan|gate-sync|implement|retro>`. The script checks for a pause and lists merges, closes and captures that are 2 hours to 14 days old and left no trace: no result PR in any state, no `failed` or `stopped` run comment. The 2 hours keep it off event runs that are still working, and skills look again right before they open a PR. Plan, implement and retro take one item per run, oldest first; respond and gate-sync up to five. After a closed result or a failed run only the owner starts the step again: `retry` on the PR that starts it, or `replan` in the brain. A run that died without a trace is repeated. An error in the script ends the run as an error, never as "nothing to do".
 - **This whole layer is replaceable** (ADR-021).
 
 ## 5. Data flow and the privacy boundary

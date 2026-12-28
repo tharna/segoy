@@ -68,7 +68,8 @@ else
       need("outcome"; IN("ok","asked","skipped","stopped","failed"); "must be ok|asked|skipped|stopped|failed"),
       need("next"; str_ok; "must be a non-empty string"),
       opt("session"; type == "string" and test("^https://"); "must be a URL"),
-      opt("checks"; type == "object"; "must be an object")
+      opt("checks"; type == "object"; "must be an object"),
+      opt("trigger"; . == "catch-up"; "must be catch-up, or left out")
     elif .kind == "spec" then
       need("idea"; idea_ok; "must look like I-<yyyymmdd>-<n>"),
       need("title"; str_ok; "must be a non-empty string"),

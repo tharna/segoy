@@ -26,7 +26,7 @@ Executed by hand by the implementing session for I-20261116-2 and updated for I-
 - Step 9: retro "Proposed rule changes" → p1, a new final bullet in `ways/public/principles.md` ending `(source: …, 2026-01-04)` with no `proposed` marker; listed as `p1 (proposal)` in the PR body and the digest. (I-20261116-3 criteria 1, 2)
 - Step 9 cleanup, reading `ways/**` as checked out at run start: one bullet in `ways/public/principles.md` opens its note with `(proposed; ` → rewritten to `(`, rest unchanged; listed under "Markers removed" with file and bullet text. `decisions/D-20251215-1.md` keeps its `(proposed)` generalisation and is not in the diff. (I-20261116-3 criteria 3, 4, 5)
 - Step 10: seven `log.md` lines (file note, record decision, stub idea, fix state, propose way, clean marker, write digest). (5)
-- Step 11: `journal/2026-W01.md` from `digest.md`.
+- Step 11: `journal/2026-W01.md` from `digest.md`. Started by catch-up: PR #9's body and the comment on PR #8 both carry `"trigger": "catch-up"`, with the same skill, idea and session → one step, `caught_up` 1. (#56)
 - Step 12: `leak-guard.sh --denylist .segoy/denylist.txt ways/public/principles.md` (the only changed shareable file) → exit 0. No `self/` file read or written. (10)
 - Step 13: branch built locally only; PR body in `pr-body.md` (`Closes #12`, `review` block, `run` block last); `protocol.sh pr-body.md` → 2 blocks ok. Would open `Review 2026-W01` labelled `segoy:review`. (3)
 - Not done: no push, no PR opened, no merge, no approval, no label change, nothing written to the project. (11)

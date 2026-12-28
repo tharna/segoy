@@ -179,6 +179,14 @@ grep -q 'Files changed: none. Comments posted: none. PR: none.' "$F/transcript.m
 jq -e '[.issues[].label_events[] | select(.created_at >= "2025-12-28T16:00:00Z")] | length == 0' "$F/github/empty.json" > /dev/null \
   || bad "criterion 4: empty fixture has activity in the period"
 grep -q 'empty week → no branch, no PR, no comment' "$F/transcript.md" || bad "criterion 4: transcript run B"
+# #56: steps started by catch-up are counted once each, in the digest and the review block.
+has "$S/SKILL.md" 'blocks with the same `skill`, `idea` (or, without one, the same issue or PR) and `session` are one step' "#56"
+has "$S/digest.md" "Started by catch-up" "#56"
+want=$(jq '[.. | objects | select(.kind? == "run" and .trigger? == "catch-up" and .outcome != "skipped")]
+  | if length < 2 then "the fixture needs one step with two blocks" else (map([.skill, .idea, .session]) | unique | length) end' "$F/github/active.json")
+got=$(awk '$0=="```segoy"{b=1;next} b&&$0=="```"{b=0;next} b' "$F/pr-body.md" | jq -s 'map(select(.kind == "review"))[0].stats.caught_up')
+[ "$got" = "$want" ] || bad "criterion #56: caught_up is $got, the fixture has $want"
+grep -qF -- "- Started by catch-up (no event started them): $want (" "$D/journal/2026-W01.md" || bad "criterion #56: digest does not count $want"
 # 11: transcript records nothing pushed or merged.
 grep -q 'no push, no PR opened, no merge, no approval' "$F/transcript.md" || bad "criterion 11: transcript"
 

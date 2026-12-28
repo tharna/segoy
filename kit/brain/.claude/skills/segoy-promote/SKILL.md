@@ -11,7 +11,7 @@ description: Use right after segoy-plan in the brain-plan-promote task; strips p
 ## Preconditions (exit quietly if not met)
 - No open issue labelled `segoy:paused` in the brain or the project (protocol §5).
 - Both scripts exist and are executable in the brain checkout. If not, **stop** (no quiet exit): comment on the idea's issue with a `run` block, `outcome` `failed`, next "owner: run segoy init brain to restore the kit scripts".
-- No open `segoy:plan` PR for this ID in the project.
+- No open or merged `segoy:plan` PR for this ID in the project.
 
 ## Procedure
 1. Note the start time. Let `B` be the brain path, `P` the project path, `D` = `docs/specs/<id>-<slug>` inside `P`.
@@ -26,12 +26,13 @@ description: Use right after segoy-plan in the brain-plan-promote task; strips p
    - Exit 0 → continue.
    - Any finding → **do not commit or push anything to the project.** Delete `P/D/`. Comment on the **brain** issue: which file and rule, and the line numbers the guard printed. Never the matched text. Set `state:needs-input`, `run` block with `outcome` `stopped` and `checks` `{"leak-check": "fail"}`. End the run.
 6. **Check blocks before posting.** Write the comment, PR body or file to a scratch file and run `.claude/scripts/protocol.sh <file>`; post or commit it only if the script exits 0. On any other exit (1 = invalid block, 2 = usage error or missing `jq`), fix what it names and run it again, at most twice; if it still fails, post nothing and report a `failed` run in a comment holding only a `run` block.
-7. **Publish.** In `P`: commit `D/` with message `<id>: plan` on `claude/plan-<id>-<slug>` if you may create it, else your assigned branch (ADR-020). Push. Open the PR: title `Plan: <title> (<id>)`, label `segoy:plan`, body from step 4. Never merge it.
+7. **Publish.** **Look again** right before pushing: list the project's PRs labelled `segoy:plan` (state all). If one for this ID is open or merged, or was opened after this run started, another run was faster: delete `P/D/`, post nothing and end the run. Then in `P`: commit `D/` with message `<id>: plan` on `claude/plan-<id>-<slug>` if you may create it, else your assigned branch (ADR-020). Push. Open the PR: title `Plan: <title> (<id>)`, label `segoy:plan`, body from step 4. Never merge it.
 8. **Update the brain issue** (the idea's issue, found by ID in its triage comment):
    - one comment: the Gate 1 PR link; the private side (D1): the omitted private items summarised in a few bullets, which stays in the brain; a `run` block with `checks` `{"leak-check": "pass"}`;
    - labels: remove the current `state:*` and add `state:promoted`.
 
 ## Output contract
+- Both `run` blocks carry `"trigger": "catch-up"` when `segoy-plan` ran without a trigger context.
 - Project repo: exactly one new PR labelled `segoy:plan`, titled `Plan: <title> (<id>)`, adding only `docs/specs/<id>-<slug>/spec.md` and `plan.md`; body from `pr-body.md` ending with valid `plan` and `run` blocks. All of it passed the leak check with the brain's denylist.
 - Brain: one comment on the idea's issue; `state:promoted`. On a failed leak check: nothing in the project, a `stopped` comment, `state:needs-input`.
 

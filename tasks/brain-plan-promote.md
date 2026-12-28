@@ -11,15 +11,15 @@ Turns a merged spec into the Gate 1 PR in one project repo. Skills: `segoy-plan`
 | Environment | Default |
 | Model | Opus (planning is the hardest step) |
 | Trigger | GitHub event → `<owner>/<brain>` → **Pull request → closed**. Filters: **Is merged** = true; **Labels** contains `segoy:spec`; **Labels** contains `target:<repo>` |
-| Schedule | none |
+| Schedule | daily, **05:40** in your time zone (the catch-up run, ADR-027). With several projects, set each one 10 minutes later |
 | Connectors | **remove all** |
 
 ## Prompt
 
 ```
 Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
-Run segoy-plan for the merged spec PR in the GitHub trigger context, then segoy-promote
-in this same run. Follow .claude/skills/segoy-plan/SKILL.md and
+Run segoy-plan for the merged spec PR in the GitHub trigger context, or without a trigger
+context as its catch-up run, then segoy-promote in this same run. Follow .claude/skills/segoy-plan/SKILL.md and
 .claude/skills/segoy-promote/SKILL.md (in the brain checkout) exactly. The leak check
 in segoy-promote step 5 is mandatory. You may push only to a new branch in <owner>/<repo>
 for the Gate 1 PR; never to its default branch.
@@ -34,4 +34,5 @@ for the Gate 1 PR; never to its default branch.
 ## Notes
 - Hooks do not run in this two-repo session (ADR-017). The leak check therefore runs as a script step in `segoy-promote`, then again in the project's CI, and finally by you at Gate 1.
 - The trigger fires when **you** merge the spec PR. Merges are owner actions; the agent never merges.
-- If the spec was merged before this task existed, or a run failed, open the task and press **Run now**. Without a trigger context, `segoy-plan` picks the most recently merged `segoy:spec` PR for this repo that has no `segoy:plan` PR yet. The weekly review also lists ideas stuck in `specced`.
+- The daily catch-up run plans the oldest spec merged 2 hours to 14 days ago that has no plan PR, one per run. **Run now** does the same at once. A merge younger than 2 hours is left alone, because its event run may still be working.
+- A run that failed and said so on the idea's issue is not repeated by itself. Fix what it names, comment `retry` (alone on the first line) on the merged spec PR, and wait or press **Run now**. The weekly review also lists ideas stuck in a state.

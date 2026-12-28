@@ -111,6 +111,7 @@ Every skill run ends by posting one `run` comment: on the brain issue for brain 
 | `next` | string | yes | The single next action, and whose it is ("owner: answer q1–q2", "none") |
 | `session` | string | no | Session URL (`https://claude.ai/code/session_<id>`, spike S9) |
 | `checks` | object | no | Named checks and their result, for example `{"leak-check": "pass"}` (ADR-017) |
+| `trigger` | string | no | `catch-up` when no event started the run: its daily schedule, the sweep, or **Run now** (ADR-027). Left out otherwise. The weekly review counts these |
 
 ```segoy
 {"v": 1, "kind": "run", "skill": "triage", "repo": "<owner>/<brain>", "idea": "I-20260101-1",
@@ -196,14 +197,14 @@ At the end of a weekly review PR body in the brain (`segoy:review`), followed by
 | `proposals[].source` | string | yes | Evidence: a link, `D-<yyyymmdd>-<n>` or a retro path |
 | `filed` | object | yes | Counts of what the PR files: `notes`, `decisions`, `stubs`, `state_fixes` (integers ≥ 0) |
 | `stuck` | array of strings | yes | Idea IDs with no state change for more than 14 days; may be empty |
-| `stats` | object | yes | Free-form counts for the week, for example `{"runs": 12, "questions": 3, "assumptions": 9}` |
+| `stats` | object | yes | Free-form counts for the week, for example `{"runs": 12, "questions": 3, "assumptions": 9, "caught_up": 1}`. `caught_up` is the number of steps started by a catch-up run |
 
 ```segoy
 {"v": 1, "kind": "review", "week": "2026-W01",
  "period": {"from": "2025-12-28T16:00:00Z", "to": "2026-01-04T16:00:00Z"},
  "proposals": [{"id": "p1", "text": "Ask platform questions before scope questions.", "target": "ways/public/principles.md", "source": "D-20260102-1"}],
  "filed": {"notes": 1, "decisions": 1, "stubs": 1, "state_fixes": 0},
- "stuck": ["I-20251201-1"], "stats": {"runs": 12, "questions": 3, "assumptions": 9}}
+ "stuck": ["I-20251201-1"], "stats": {"runs": 12, "questions": 3, "assumptions": 9, "caught_up": 1}}
 ```
 
 ### 3.10 Outlines for later milestones
@@ -231,9 +232,10 @@ Only owner actions start tasks (ADR-015). The app and GitHub mobile do the same 
 | Gate 1 | Merge the `segoy:plan` PR in the project | `project-implement` |
 | Ask for changes on a PR | Comment, **and add `answered`** | the matching respond or implement task |
 | Gate 2 | Merge the `segoy:impl` PR | `project-retro` |
+| Try a step again after it failed, or after its PR was closed | Comment `retry` (alone on the first line) on the merged PR that starts the step: the spec PR for the plan, the Gate 1 PR for the build, the Gate 2 PR for the retro | the next catch-up run of that task, or **Run now** |
 | Pause | Open an issue with the label `segoy:paused`; close it to resume | — |
 
-Without the label, an answer or command is still picked up by the periodic `brain-respond` sweep. Skills remove `answered` once they have processed it.
+Without the label, an answer or command is still picked up by the periodic `brain-respond` sweep. A step whose event was lost is started by the daily catch-up run of its task (architecture §4). Skills remove `answered` once they have processed it.
 
 ## 5. Pause check (every skill, first step)
 

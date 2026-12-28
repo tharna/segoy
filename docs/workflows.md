@@ -28,7 +28,7 @@ Version 0.3, 2026-12-28 (external builder, proposals, studio; parts marked *plan
 - merging the Gate 1 PR;
 - merging the Gate 2 PR.
 
-Everything between two owner actions happens inside one run, or in the periodic `brain-respond` sweep or the weekly review. Comments alone start nothing; the sweep picks up an answer that arrived without the label. States the brain cannot see happen (`building`, `in-review`, `done`, all in the project repo) are brought up to date by the next brain run or the weekly review.
+Everything between two owner actions happens inside one run, or in the periodic `brain-respond` sweep, a daily catch-up run (§12) or the weekly review. Comments alone start nothing; the sweep picks up an answer that arrived without the label. States the brain cannot see happen (`building`, `in-review`, `done`, all in the project repo) are brought up to date by the next brain run or the weekly review.
 
 The Roke issue carries exactly one `state:*` label. Once the spec PR has created the idea file (ADR-018), its frontmatter mirrors the label. The issue stays open until `done` or `rejected`. Each transition adds one comment on the Roke issue with a link to the artefact (PR, file), so the issue is the timeline.
 
@@ -105,7 +105,7 @@ When the project's `.segoy/config.yml` says `builder: external` (ADR-023), steps
 Only for projects with `builder: segoy`.
 
 
-1. Trigger: PR with label `segoy:plan` merged in the project repo (`project-implement`; **Run now** catches up a merge made before the task existed). Session mounts the project repo only. Skill: `segoy-implement`.
+1. Trigger: PR with label `segoy:plan` merged in the project repo (`project-implement`; a daily catch-up run, or **Run now**, finds a merge whose event was lost). Session mounts the project repo only. Skill: `segoy-implement`.
 2. `implement`:
    1. Read `docs/specs/<id>/spec.md` and `plan.md`, repo `CLAUDE.md`.
    2. Branch `claude/impl-<id>-<slug>` if the run may create it, otherwise the assigned branch (ADR-020).
@@ -118,7 +118,7 @@ Only for projects with `builder: segoy`.
 
 ## 6. Flow E — Retro and learning
 
-1. Trigger: PR with label `segoy:impl` merged (`project-retro`).
+1. Trigger: PR with label `segoy:impl` merged (`project-retro`), or its daily catch-up run.
 2. `retro` writes `docs/retros/<id>.md`: built vs planned, what went wrong, review comments received (paraphrased), suggested rule changes. Small PR `segoy:retro`. No direct commits (see ADR-018 for why).
 3. `brain-weekly-review` (in Roke, Sunday 18:00 Europe/Helsinki; skill `segoy-weekly-review`, period = the 7 days ending at run time):
    1. Stop if paused. If a `segoy:review` PR is still open, comment `skipped` on it and open nothing.
@@ -128,7 +128,7 @@ Only for projects with `builder: segoy`.
    5. Correct idea states in files and `ideas/index.md` to match the issue labels; list label-vs-PR mismatches for the owner without relabelling.
    6. List stuck ideas (no state change for more than 14 days) with their state.
    7. From retros, decision generalisations and brain-side friction (more than one question round, triage corrections), propose at most five changes to `ways/`. Write each proposal as a final `ways/` bullet with its cited source and no `proposed` marker; merging the review PR accepts it. List each one as a proposal in the PR body and the digest. A replaced rule is deleted in the same diff. Public-safe ones go to `ways/public/`. Remove a leftover `(proposed; ` marker from `ways/` bullets already on the default branch, keep the rest of the bullet, and list each one in the digest.
-   8. Append `log.md` lines and write `journal/<year>-W<week>.md`: what moved, state corrections, stuck ideas, what needs the owner, proposals, stats.
+   8. Append `log.md` lines and write `journal/<year>-W<week>.md`: what moved, state corrections, stuck ideas, what needs the owner, proposals, stats (including how many steps a catch-up run started).
    9. Leak-check the shareable files, then one PR `segoy:review` ending with `review` and `run` blocks. Merging accepts the proposals; editing the PR before merge is how the owner corrects them. A week with nothing to do opens no PR.
    10. *(planned, M9)* Update `projects/<repo>.md` from the reports: what exists now, in which version, what is known to be weak. Add goal-aware "top three next ideas" from `self/goals.md`.
 4. After `ways/public/` changes, the review PR lists project repos whose `CLAUDE.md` is now behind and offers to run `segoy sync` there (each as its own small PR).
@@ -171,5 +171,5 @@ Same as any project. Ideas about Segoy are captured in Roke, promoted to the pub
 - Every skill first checks for an open `segoy:paused` issue in its repo and exits quietly if one exists.
 - Every skill has a budget and a stop condition. On stop: comment where the owner will see it (Roke issue for brain flows; PR for project flows) with what was done, what blocked, and the single next action needed.
 - Idempotence: skills check current state first and exit if their output already exists.
-- No silent retries across runs. A failed run leaves a `state:needs-input` label and a comment.
-- Safety nets for missed triggers: the periodic `brain-respond` sweep (answers without the label) and the weekly review (ideas stuck in a state for more than N days, missing promotion tasks, events dropped by trigger caps, disabled tasks).
+- No silent retries across runs. A failed run leaves a comment with a `run` block, and catch-up runs leave that step alone. The owner starts it again with a `retry` comment on the merged PR that starts the step (spec PR, Gate 1 PR or Gate 2 PR), or `replan` in the brain after a closed Gate 1 PR. `retry` answered in the brain after a closed Gate 2 PR needs the comment in the project too, because the project cannot see the brain.
+- Safety nets for missed triggers: the periodic `brain-respond` sweep (answers without the label, answers and captures whose event was lost), the daily catch-up runs of plan-promote, gate-sync, implement and retro (merges and closes 2 hours to 14 days old that left no trace; architecture §4), and the weekly review (ideas stuck in a state for more than N days, missing promotion tasks, events dropped by trigger caps, disabled tasks).

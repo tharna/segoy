@@ -35,4 +35,4 @@ Reply in a comment, **then add the label `answered`**. The label is what wakes t
 Open an issue titled "Pause" with the label `segoy:paused`. Close it to resume.
 
 ## Stuck?
-Every run ends with a short "run" comment saying what happened and the single next action. If nothing happened within ten minutes of an action, check the scheduled task in claude.ai/code and its last run.
+Every run ends with a short "run" comment saying what happened and the single next action. If nothing happened within ten minutes of an action, check the scheduled task in claude.ai/code and its last run. A step whose event was lost is found by a daily catch-up run.

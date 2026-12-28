@@ -49,7 +49,7 @@ proto_out=$(mktemp)
 check "protocol: invalid blocks fail" expect_fail "$proto_out" "$proto" "$pf/invalid.md"
 for msg in "question: bad field idea" "bad field round" "array of 1-3 questions" "missing field: default" \
            "question ids must be unique" "answer: bad field v" "unknown command" "must be <owner>/<repo>" \
-           "ISO 8601" "bad field outcome" "not valid JSON" \
+           "ISO 8601" "bad field outcome" "run: bad field trigger" "not valid JSON" \
            "plan: assumptions[0]: bad field confidence" "never a brain path" "bad field tasks" "bad field size" \
            "bad field omitted_private" '"leak-check": "pass"' "decision: bad field gate" "decision: bad field outcome" \
            "impl: criteria[0]: bad field id" "criteria[0]: bad field evidence" "criteria[0]: bad field result" \
@@ -61,7 +61,7 @@ for msg in "question: bad field idea" "bad field round" "array of 1-3 questions"
 done
 check "protocol: unclosed block reported" sh -c "$proto $pf/unclosed.md | grep -q 'block not closed'"
 check "protocol: each bad idea reported once" sh -c "[ \$(grep -c 'bad field idea' '$proto_out') -eq 1 ]"
-check "protocol: four-backtick examples are skipped" sh -c "$proto $pf/valid.md | grep -q '^8 block'"
+check "protocol: four-backtick examples are skipped" sh -c "$proto $pf/valid.md | grep -q '^9 block'"
 rm -f "$proto_out"
 
 check "brain template: structure, frontmatter, labels, config" tests/check-brain-template.sh
@@ -79,6 +79,7 @@ check "lint: criteria stated in skill and task, fixture dry run (I-20261116-7)" 
 check "Gate 1 wording: edit plan.md or close to replan; Gate 2 unchanged (I-20261116-5)" tests/check-gate1-wording.sh
 check "respond: kind:task straight to spec, answers kept with /spec, fixture dry run (I-20261116-8)" tests/check-respond.sh
 check "kit blocks: examples valid, check step in every posting skill, spec revise fixture (I-20261116-4)" tests/check-kit-blocks.sh
+check "catch-up: missed steps found once, errors never read as nothing to do (#56)" tests/check-catch-up.sh
 check "triage comment templates carry valid blocks" sh -c "grep -v '^\`\`\`\`' kit/brain/.claude/skills/segoy-triage/comment.md | $proto - | grep -q '^2 block'"
 
 printf '\n%d passed, %d failed\n' "$passed" "$failed"
