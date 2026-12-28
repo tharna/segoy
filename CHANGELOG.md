@@ -36,6 +36,9 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 - `segoy-plan` step 4 states that a target repo that is missing, or holds only the `segoy init project` scaffold with no commits of its own, counts as a new project and needs a PoC first (I-20261116-1; behaviour unchanged).
 
 ### Fixed
+- The commit leak check fails closed (#58): a crash, a timeout, a missing `jq` or a path it cannot follow blocks the commit and says why. It now also sees `git -C`, `git -c`, `git commit -a`, `git add x && git commit`, renamed files and staged content that differs from the disk, and accepts file names with spaces. Run `segoy sync` in project repos; one that changed `.claude/settings.json` gets a conflict to merge by hand. Needs Claude Code 2.1.295 or later.
+- The `segoy-leak-check` workflow checks renamed files and handles any file name (#58).
+- `leak-guard.sh` exits 2 when a pattern cannot be checked, such as an invalid denylist line, instead of passing (#58). Run `segoy sync` in the brain too, and fix any denylist line it names.
 - `segoy-triage` numbers idea IDs from ideas and tasks updated today, so late triage cannot reuse an ID.
 - `segoy sync --pr-footer` refuses a footer whose `segoy` blocks fail `protocol.sh`, and the `segoy-sync` skill lists every `run` field, after a sync PR carried `"type"` instead of `"kind"`.
 

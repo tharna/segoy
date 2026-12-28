@@ -1,9 +1,12 @@
 #!/bin/sh
 # project-leak-check.sh — run leak-guard.sh with this repo's configured skips.
-# Usage: project-leak-check.sh FILE...   (run from the repo root)
-# Reads the "- item" lists under leak_skip_rules and leak_exclude in .segoy/config.yml.
+# Usage: project-leak-check.sh [--config FILE] FILE...   (run from the repo root)
+# Reads the "- item" lists under leak_skip_rules and leak_exclude in the config
+# (default .segoy/config.yml). Uses the leak-guard.sh beside this script.
 set -u
+guard=$(dirname "$0")/leak-guard.sh
 cfg=.segoy/config.yml
+if [ "${1:-}" = --config ]; then cfg=${2:?--config needs a file}; shift 2; fi
 list() {
   [ -f "$cfg" ] || return 0
   awk -v k="$1:" '
@@ -21,8 +24,9 @@ EOT
 while IFS= read -r g; do [ -n "$g" ] && set -- "$@" --exclude "$g"; done <<EOT
 $(list leak_exclude)
 EOT
+set -- "$@" --   # a file name may start with a dash
 i=0
 while [ "$i" -lt "$n" ]; do
   x=$1; shift; set -- "$@" "$x"; i=$((i + 1))
 done
-exec .claude/scripts/leak-guard.sh "$@"
+exec sh "$guard" "$@"

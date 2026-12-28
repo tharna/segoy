@@ -66,6 +66,10 @@ t  "guard: --skip turns a rule off" $LG --skip "private block marker" --skip "e-
 t  "guard: whole Segoy repo is clean (docs may show markers)" sh -c "git ls-files | grep -v '^tests/fixtures/promote/' | xargs $LG --skip 'private block marker'"
 t  "guard: stdin works" sh -c "echo clean text | $LG -"
 t  "guard: --exclude skips a file" $LG --exclude "*/raw.out" --exclude "$F/*" "$F/brain-spec.md"
+printf 'Zyxwvut (\n' > "$T/badre.txt"
+$LG --denylist "$T/badre.txt" "$F/denylist.txt" > "$T/badre.out" 2>&1; rc=$?
+t  "guard: an invalid denylist pattern is a failure, not a pass (exit 2)" test "$rc" -eq 2
+t  "guard: names the denylist line, not the term" sh -c "grep -q 'denylist line 1' '$T/badre.out' && ! grep -q Zyxwvut '$T/badre.out'"
 tn "guard: unknown option is a usage error" $LG --nope x
 
 exit $fail

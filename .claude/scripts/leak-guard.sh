@@ -17,7 +17,8 @@
 #
 # Output: one line per hit, "LEAK <file>:<line>: <rule>". The matching text is
 # never printed, and denylist hits name the denylist line number, not the term.
-# Exit status: 0 clean, 1 leaks found, 2 usage error.
+# Exit status: 0 clean, 1 leaks found, 2 usage error or the check could not run
+# (unreadable file, invalid denylist pattern). Treat anything but 0 as "do not publish".
 
 set -u
 
@@ -65,12 +66,24 @@ excluded() {
   done
 }
 
+# find_lines REGEX FILE [-i] — matching lines into $tmp.g; status 1 if there are none.
+# Anything else grep reports is a failed check, never a clean file.
+find_lines() {
+  grep -nE ${3:+"$3"} -- "$1" "$2" > "$tmp.g" 2>/dev/null
+  case $? in 0) return 0 ;; 1) return 1 ;; *) return 2 ;; esac
+}
+
 hits=0
 scan() {
   label=$1 src=$2
   printf '%s\n' "$RULES" | while IFS="$(printf '\t')" read -r name re; do
     if printf '%s\n' "$skips" | grep -qxF "$name"; then continue; fi
-    grep -nE -- "$re" "$src" 2>/dev/null | grep -v 'leak-guard: allow' | while IFS=: read -r ln rest; do
+    find_lines "$re" "$src"
+    case $? in
+      1) continue ;;
+      2) echo "leak-guard: could not check $label for: $name" >&2; exit 2 ;;
+    esac
+    grep -v 'leak-guard: allow' "$tmp.g" | while IFS=: read -r ln rest; do
       if [ "$name" = "e-mail address" ]; then
         # Report only if some address on the line is not an allowed one.
         printf '%s\n' "$rest" | grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' \
@@ -79,12 +92,18 @@ scan() {
       echo "LEAK $label:$ln: $name"
     done
   done
+  [ $? -ne 2 ] || exit 2
   if [ -n "$denylist" ]; then
     n=0
     while IFS= read -r term || [ -n "$term" ]; do
       n=$((n + 1))
       case $term in ''|'#'*) continue ;; esac
-      grep -niE -- "$term" "$src" 2>/dev/null | grep -v 'leak-guard: allow' | cut -d: -f1 | while IFS= read -r ln; do
+      find_lines "$term" "$src" -i
+      case $? in
+        1) continue ;;
+        2) echo "leak-guard: could not check $label for denylist line $n (is it a valid pattern?)" >&2; exit 2 ;;
+      esac
+      grep -v 'leak-guard: allow' "$tmp.g" | cut -d: -f1 | while IFS= read -r ln; do
         echo "LEAK $label:$ln: denylist line $n"
       done
     done < "$denylist"
@@ -92,7 +111,7 @@ scan() {
 }
 
 tmp=$(mktemp) || exit 2
-trap 'rm -f "$tmp" "$tmp.in"' EXIT
+trap 'rm -f "$tmp" "$tmp.in" "$tmp.g"' EXIT
 for f in "$@"; do
   if [ "$f" = - ]; then
     cat > "$tmp.in"; scan stdin "$tmp.in"

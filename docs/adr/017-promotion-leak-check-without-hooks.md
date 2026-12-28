@@ -15,11 +15,13 @@ created: 2026-11-15
   1. **Skill step:** `promote` must run `leak-guard.sh` with the brain's denylist plus the generic patterns over the files it is about to commit, and stop on any hit. The step is listed under Procedure and Output contract, and the run record says it ran.
   2. **CI:** the project repo's `segoy-ci.yml` runs the generic leak check on every PR as a required check. No model involved.
   3. **Gate 1:** the owner reads the promotion PR before merging.
-- Hooks stay in place for single-repo runs, where they do work.
+- Hooks stay in place for single-repo runs, where they do work. Since #58 the commit hook fails closed: if the check crashes, times out or cannot run, the commit is blocked (`onFailure: "block"` plus exit 2 in the script). CI stays the real barrier.
 
 ## Consequences
 - The first layer depends on the model following the skill. The second and third do not.
 - The brain-specific denylist is not in CI (it must not be in the project repo). Personal terms that are not generic patterns are caught only by layer 1 and Gate 1. That residual risk is accepted and stated in architecture §5.
+
+- A broken commit hook stops work instead of letting commits through. If its file is missing, every Bash call is blocked until it is restored.
 
 ## Revisit when
 Hooks run in multi-repo sessions, or the trigger layer is replaced (ADR-021).
