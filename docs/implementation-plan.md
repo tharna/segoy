@@ -35,13 +35,15 @@ Everyone knows who builds, nothing is built twice, nothing is lost at the usage 
 
 **Done when:** A project set to an external builder gets its plan as a `segoy:product` PR format that passes all checks, and Segoy's own builder cannot start on it.
 
+[Milestone on GitHub](https://github.com/tharna/segoy/milestone/1)
+
 | Issue | What | Size | Waits for |
 |---|---|---|---|
-| — | Add the builder setting and the product plan format | M | — |
-| — | Follow an idea through an external builder | S | Add the builder setting and the product plan format |
-| — | Find work that never started | M | — |
-| — | Keep every run on the subscription | S | — |
-| — | Make the commit leak check fail closed | S | — |
+| [#54](https://github.com/tharna/segoy/issues/54) | Add the builder setting and the product plan format | M | — |
+| [#55](https://github.com/tharna/segoy/issues/55) | Follow an idea through an external builder | S | [#54](https://github.com/tharna/segoy/issues/54) |
+| [#56](https://github.com/tharna/segoy/issues/56) | Find work that never started | M | — |
+| [#57](https://github.com/tharna/segoy/issues/57) | Keep every run on the subscription | S | — |
+| [#58](https://github.com/tharna/segoy/issues/58) | Make the commit leak check fail closed | S | — |
 
 ### M8 One full loop
 
@@ -49,13 +51,15 @@ One real idea goes from a sentence to working software through an external build
 
 **Done when:** The loop has run once with a real idea, with nothing copied or retold by hand.
 
+[Milestone on GitHub](https://github.com/tharna/segoy/milestone/2)
+
 | Issue | What | Size | Waits for |
 |---|---|---|---|
-| — | Research an idea before it is specified | M | — |
-| — | Write a product plan instead of a technical plan | M | Add the builder setting and the product plan format, Research an idea before it is specified |
-| — | Hand the product plan to the builder | S | Add the builder setting and the product plan format, Write a product plan instead of a technical plan |
-| — | Take in reports from an external builder | S | Add the builder setting and the product plan format |
-| — | Run one real idea all the way | M | Follow an idea through an external builder, Find work that never started, Keep every run on the subscription, Hand the product plan to the builder, Take in reports from an external builder |
+| [#59](https://github.com/tharna/segoy/issues/59) | Research an idea before it is specified | M | — |
+| [#60](https://github.com/tharna/segoy/issues/60) | Write a product plan instead of a technical plan | M | [#54](https://github.com/tharna/segoy/issues/54), [#59](https://github.com/tharna/segoy/issues/59) |
+| [#61](https://github.com/tharna/segoy/issues/61) | Hand the product plan to the builder | S | [#54](https://github.com/tharna/segoy/issues/54), [#60](https://github.com/tharna/segoy/issues/60) |
+| [#62](https://github.com/tharna/segoy/issues/62) | Take in reports from an external builder | S | [#54](https://github.com/tharna/segoy/issues/54) |
+| [#63](https://github.com/tharna/segoy/issues/63) | Run one real idea all the way | M | [#55](https://github.com/tharna/segoy/issues/55), [#56](https://github.com/tharna/segoy/issues/56), [#57](https://github.com/tharna/segoy/issues/57), [#61](https://github.com/tharna/segoy/issues/61), [#62](https://github.com/tharna/segoy/issues/62) |
 
 ### M9 Learning
 
@@ -63,13 +67,15 @@ The brain learns by itself: weekly review, knowledge and lint run live, it knows
 
 **Done when:** Two weekly reviews in a row each contain at least one change to the ways of working that the owner accepts.
 
+[Milestone on GitHub](https://github.com/tharna/segoy/milestone/3)
+
 | Issue | What | Size | Waits for |
 |---|---|---|---|
-| — | Run the weekly review, ingest and lint live | S | — |
-| — | Keep a page for what each project is now | S | Take in reports from an external builder, Run the weekly review, ingest and lint live |
-| — | Ask the brain a question | S | Run the weekly review, ingest and lint live |
-| — | Measure how often the brain answers instead of the owner | S | Run the weekly review, ingest and lint live |
-| — | Suggest what to do next from the owner's goals | S | Run the weekly review, ingest and lint live, Keep a page for what each project is now |
+| [#64](https://github.com/tharna/segoy/issues/64) | Run the weekly review, ingest and lint live | S | — |
+| [#65](https://github.com/tharna/segoy/issues/65) | Keep a page for what each project is now | S | [#62](https://github.com/tharna/segoy/issues/62), [#64](https://github.com/tharna/segoy/issues/64) |
+| [#66](https://github.com/tharna/segoy/issues/66) | Ask the brain a question | S | [#64](https://github.com/tharna/segoy/issues/64) |
+| [#67](https://github.com/tharna/segoy/issues/67) | Measure how often the brain answers instead of the owner | S | [#64](https://github.com/tharna/segoy/issues/64) |
+| [#68](https://github.com/tharna/segoy/issues/68) | Suggest what to do next from the owner's goals | S | [#64](https://github.com/tharna/segoy/issues/64), [#65](https://github.com/tharna/segoy/issues/65) |
 
 ### M10 Idea studio: see and decide
 
@@ -77,12 +83,14 @@ The owner sees all ideas in one place, and answers and decides there.
 
 **Done when:** For a week the owner answers questions and decides on ideas in the studio, without needing GitHub for it.
 
+[Milestone on GitHub](https://github.com/tharna/segoy/milestone/4)
+
 | Issue | What | Size | Waits for |
 |---|---|---|---|
-| — | Prove that shaping an idea in turns is quick enough | S | — |
-| — | Add the sea to the design system | M | Prove that shaping an idea in turns is quick enough |
-| — | Show all ideas in the studio | M | Prove that shaping an idea in turns is quick enough, Add the sea to the design system |
-| — | Raise, leave, let sink and answer in the studio | M | Show all ideas in the studio |
+| [#69](https://github.com/tharna/segoy/issues/69) | Prove that shaping an idea in turns is quick enough | S | — |
+| [#70](https://github.com/tharna/segoy/issues/70) | Add the sea to the design system | M | [#69](https://github.com/tharna/segoy/issues/69) |
+| [#71](https://github.com/tharna/segoy/issues/71) | Show all ideas in the studio | M | [#69](https://github.com/tharna/segoy/issues/69), [#70](https://github.com/tharna/segoy/issues/70) |
+| [#72](https://github.com/tharna/segoy/issues/72) | Raise, leave, let sink and answer in the studio | M | [#71](https://github.com/tharna/segoy/issues/71) |
 
 ### M11 Idea studio: shape and name
 
@@ -90,11 +98,13 @@ An idea is shaped into a product in the studio, and naming it hands it to the bu
 
 **Done when:** A product plan has been shaped, named and handed over from the studio alone, once on a computer and once on a phone.
 
+[Milestone on GitHub](https://github.com/tharna/segoy/milestone/5)
+
 | Issue | What | Size | Waits for |
 |---|---|---|---|
-| — | Shape an idea in four layers | L | Raise, leave, let sink and answer in the studio, Write a product plan instead of a technical plan |
-| — | Approve a product by giving it its name | M | Shape an idea in four layers, Hand the product plan to the builder |
-| — | Make the studio work for thumbs, keyboards and screen readers | M | Raise, leave, let sink and answer in the studio |
+| [#73](https://github.com/tharna/segoy/issues/73) | Shape an idea in four layers | L | [#72](https://github.com/tharna/segoy/issues/72), [#60](https://github.com/tharna/segoy/issues/60) |
+| [#74](https://github.com/tharna/segoy/issues/74) | Approve a product by giving it its name | M | [#73](https://github.com/tharna/segoy/issues/73), [#61](https://github.com/tharna/segoy/issues/61) |
+| [#75](https://github.com/tharna/segoy/issues/75) | Make the studio work for thumbs, keyboards and screen readers | M | [#72](https://github.com/tharna/segoy/issues/72) |
 
 ### M12 Otak: ready to be built
 
@@ -102,12 +112,14 @@ Everything Otak needs from Segoy is in place, and its own product plan is handed
 
 **Done when:** The product plan of the Otak app is approved, and one tool has a working report link.
 
+[Milestone on GitHub](https://github.com/tharna/segoy/milestone/6)
+
 | Issue | What | Size | Waits for |
 |---|---|---|---|
-| — | Recognise bug reports and hidden ideas | M | — |
-| — | Define the report link | S | — |
-| — | Add Otak's listening eyes to the design system | S | — |
-| — | Hand over the product plan of the Otak app | S | Run one real idea all the way, Recognise bug reports and hidden ideas, Define the report link, Add Otak's listening eyes to the design system |
+| [#76](https://github.com/tharna/segoy/issues/76) | Recognise bug reports and hidden ideas | M | — |
+| [#77](https://github.com/tharna/segoy/issues/77) | Define the report link | S | — |
+| [#78](https://github.com/tharna/segoy/issues/78) | Add Otak's listening eyes to the design system | S | — |
+| [#79](https://github.com/tharna/segoy/issues/79) | Hand over the product plan of the Otak app | S | [#63](https://github.com/tharna/segoy/issues/63), [#76](https://github.com/tharna/segoy/issues/76), [#77](https://github.com/tharna/segoy/issues/77), [#78](https://github.com/tharna/segoy/issues/78) |
 
 ### M13 Otak: the listeners
 
@@ -115,14 +127,16 @@ Ideas also come to the owner: from security announcements, components and users.
 
 **Done when:** Listeners have run for four weeks, at least one proposal was raised, and no outside text reached a session with the brain.
 
+[Milestone on GitHub](https://github.com/tharna/segoy/milestone/7)
+
 | Issue | What | Size | Waits for |
 |---|---|---|---|
-| — | Create the intake, where outside text is read | M | Keep a page for what each project is now |
-| — | Propose ideas from cards | M | Create the intake, where outside text is read, Suggest what to do next from the owner's goals |
-| — | Listen for security announcements | S | Create the intake, where outside text is read |
-| — | Follow the components in use | S | Propose ideas from cards |
-| — | Listen to users | S | Propose ideas from cards |
-| — | Show proposals in the studio | S | Propose ideas from cards, Raise, leave, let sink and answer in the studio |
+| [#80](https://github.com/tharna/segoy/issues/80) | Create the intake, where outside text is read | M | [#65](https://github.com/tharna/segoy/issues/65) |
+| [#81](https://github.com/tharna/segoy/issues/81) | Propose ideas from cards | M | [#80](https://github.com/tharna/segoy/issues/80), [#68](https://github.com/tharna/segoy/issues/68) |
+| [#82](https://github.com/tharna/segoy/issues/82) | Listen for security announcements | S | [#80](https://github.com/tharna/segoy/issues/80) |
+| [#83](https://github.com/tharna/segoy/issues/83) | Follow the components in use | S | [#81](https://github.com/tharna/segoy/issues/81) |
+| [#84](https://github.com/tharna/segoy/issues/84) | Listen to users | S | [#81](https://github.com/tharna/segoy/issues/81) |
+| [#85](https://github.com/tharna/segoy/issues/85) | Show proposals in the studio | S | [#81](https://github.com/tharna/segoy/issues/81), [#72](https://github.com/tharna/segoy/issues/72) |
 
 Size: S is up to a day of agent work, M a few days, L more (split it).
 
@@ -130,21 +144,21 @@ Size: S is up to a day of agent work, M a few days, L more (split it).
 
 Agents cannot do these. Each is also in its issue under *Steps for the owner*.
 
-- Follow an idea through an external builder: After the merge: run `kit-sync`, and change the filters of the existing gate-sync tasks.
-- Find work that never started: After the merge: add the daily schedule to the existing tasks.
-- Keep every run on the subscription: Check once that usage credits are off, and that no cloud environment has an API key.
-- Run one real idea all the way: Choose the idea, approve the plan, and set `builder: external` in the project.
-- Run one real idea all the way: The builder must be able to read `product.md` and write a report. That is work in the builder, not here.
-- Run the weekly review, ingest and lint live: Run `segoy sync` in the brain, create the three tasks, and add the first notes under `knowledge/raw/`.
-- Prove that shaping an idea in turns is quick enough: Make a fine-grained token for the brain and one project, and try the page on your phone.
-- Add the sea to the design system: Look at the preview and approve it before the next issue starts.
-- Make the studio work for thumbs, keyboards and screen readers: Use it on your own phone for a day.
-- Define the report link: Choose the first tool to get the link.
-- Add Otak's listening eyes to the design system: Look at the preview and approve it.
-- Hand over the product plan of the Otak app: Set `builder` in the app's repo, and approve the plan.
-- Hand over the product plan of the Otak app: Prepare the cloud environment with the Android SDK, and accept its licence yourself.
-- Create the intake, where outside text is read: Create the private intake repo and install the Claude GitHub App on it.
-- Listen for security announcements: Turn on Dependabot alerts where they are missing.
+- [#55](https://github.com/tharna/segoy/issues/55): After the merge: run `kit-sync`, and change the filters of the existing gate-sync tasks.
+- [#56](https://github.com/tharna/segoy/issues/56): After the merge: add the daily schedule to the existing tasks.
+- [#57](https://github.com/tharna/segoy/issues/57): Check once that usage credits are off, and that no cloud environment has an API key.
+- [#63](https://github.com/tharna/segoy/issues/63): Choose the idea, approve the plan, and set `builder: external` in the project.
+- [#63](https://github.com/tharna/segoy/issues/63): The builder must be able to read `product.md` and write a report. That is work in the builder, not here.
+- [#64](https://github.com/tharna/segoy/issues/64): Run `segoy sync` in the brain, create the three tasks, and add the first notes under `knowledge/raw/`.
+- [#69](https://github.com/tharna/segoy/issues/69): Make a fine-grained token for the brain and one project, and try the page on your phone.
+- [#70](https://github.com/tharna/segoy/issues/70): Look at the preview and approve it before the next issue starts.
+- [#75](https://github.com/tharna/segoy/issues/75): Use it on your own phone for a day.
+- [#77](https://github.com/tharna/segoy/issues/77): Choose the first tool to get the link.
+- [#78](https://github.com/tharna/segoy/issues/78): Look at the preview and approve it.
+- [#79](https://github.com/tharna/segoy/issues/79): Set `builder` in the app's repo, and approve the plan.
+- [#79](https://github.com/tharna/segoy/issues/79): Prepare the cloud environment with the Android SDK, and accept its licence yourself.
+- [#80](https://github.com/tharna/segoy/issues/80): Create the private intake repo and install the Claude GitHub App on it.
+- [#82](https://github.com/tharna/segoy/issues/82): Turn on Dependabot alerts where they are missing.
 
 ## How the work is done
 
