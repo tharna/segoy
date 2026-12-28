@@ -2,7 +2,7 @@
 
 > **Roke** is the author's own brain repo (private). These docs use it as the worked example; read it as "your brain", the private repo you create from `kit/brain`.
 
-Version 0.1, 2026-11-14. This describes `kit/brain/` in Segoy. "Roke" is one instance of it. Nothing in the template is personal.
+Version 0.2, 2026-12-28. This describes `kit/brain/` in Segoy. "Roke" is one instance of it. Nothing in the template is personal.
 
 ## 1. What the brain is for
 
@@ -10,7 +10,9 @@ Three jobs, in priority order:
 
 1. **Backlog**: hold ideas from raw capture to promoted plan, and the portfolio of projects.
 2. **Operating manual**: how the owner works and decides, so agents stop asking the same things.
-3. **Memory**: knowledge the owner collects, and personal context that helps agents prioritise and draft.
+3. **Memory**: knowledge the owner collects, what has been built and learned in every project, and personal context that helps agents prioritise and draft.
+
+Only Segoy's own skills read the brain. Agents that build, and anything that reads other people's text, never do. They report back in their own repo, and Segoy files what matters here (ADR-008, ADR-023, ADR-026).
 
 ## 2. Layout
 
@@ -34,7 +36,8 @@ roke/
 │       └── plan.md           # private draft before promotion
 ├── projects/
 │   ├── index.md              # portfolio: repo, purpose, status, visibility
-│   └── <repo>.md             # one page per project: goals, links to ideas/specs, state
+│   └── <repo>.md             # one page per project: goals, links to ideas/specs, what exists now,
+│                             # who builds it, components to follow (planned, M9)
 ├── ways/                     # ways of working (the "constitution")
 │   ├── index.md
 │   ├── public/               # shareable: copied into project CLAUDE.md by segoy sync
@@ -120,7 +123,9 @@ Each skill is `kit/brain/.claude/skills/<name>/SKILL.md`. Contracts below; full 
 | `triage` | New issue; answer label or sweep (via `brain-respond`) | Classify; assign ID; link related (index files and open issues); consult brain before asking; label; comment; `self` proposals as PR | Labels and a comment only. No files* |
 | `spec` | State `triaged` with enough input, or `/spec` | Write `idea.md`, `spec.md` and the index entry; open PR `segoy:spec` with `target:<repo>` | PR |
 | `plan` | Spec merged (`brain-plan-promote-<repo>`) | Read target repo's `CLAUDE.md` and structure; draft the plan in a scratch file | Nothing committed; hands over to `promote` |
-| `promote` | After `plan`, same run | Strip private blocks (`strip-private.sh`); mandatory leak check with denylist (`leak-guard.sh`); open Gate 1 PR in target repo; comment the private side on the brain issue; set `state:promoted` | PR in project repo; brain comment and state |
+| `product` *(planned, M8)* | As `plan`, when the target repo says `builder: external` | Write the product plan: why, for whom, what, limits, order, findings | Nothing committed; hands over to `promote` |
+| `propose` *(planned, M13)* | Weekly | Turn checked cards from the intake into proposals | At most five `state:proposed` issues |
+| `promote` | After `plan` or `product`, same run | Strip private blocks (`strip-private.sh`); mandatory leak check with denylist (`leak-guard.sh`); open Gate 1 PR in target repo; comment the private side on the brain issue; set `state:promoted` | PR in project repo; brain comment and state |
 | `record-decision` | Gate outcome observed (PR merged/closed, `/reject`, review comments) | In M2: a `decision` block in the acting skill's comment. From M5: `weekly-review` writes the decision records and proposes generalisations | Comment now; files via the weekly review PR |
 | `ingest` | Merge of a PR adding files under `knowledge/raw/`, or Run now (`segoy-ingest`, task `brain-ingest`); not note capture | Summarise source into `wiki/sources/`; update every page it bears on, create pages only where none exists; update index; log | One PR `segoy:knowledge` per raw file |
 | `query` | Owner asks in a Roke session | Answer from wiki + ways + ideas with file citations; offer to file the answer as a synthesis page | Optional PR |
@@ -177,7 +182,8 @@ sweep_interval: 4h            # brain-respond sweep for answers without the labe
 
 ## 8. Human use
 
-- Phone: Otak for capture, answers, gate decisions, and status (see `docs/otak-app-spec.md`). GitHub mobile and Claude mobile remain usable on the same data.
+- Phone: Otak for capture (`docs/otak-app-spec.md`), the idea studio for questions, shaping and decisions (`docs/idea-studio-spec.md`). Both are planned; GitHub mobile and Claude mobile work on the same data today.
+- Computer: the idea studio in a browser.
 - Desktop: any editor; Obsidian works as a reader because links are relative markdown links (no wiki-link syntax required).
 - The `README.md` in the brain template is a one-page cheat sheet: how to capture, the comment commands, what each label means, what to do when stuck.
 

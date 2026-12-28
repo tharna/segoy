@@ -1,6 +1,6 @@
 # segoy
 
-Segoy is a kit that turns Claude Code and GitHub into a personal idea-to-implementation pipeline: capture an idea on your phone, answer a few questions, approve a plan, review a pull request.
+Segoy turns words into products. It is a kit for Claude Code and GitHub: capture an idea on your phone, answer a few questions, approve a plan, and get it built.
 
 It is files, not a service: skills, agents, a hook, templates, scheduled-task prompts and one shell script. You copy them into your own repos, and Claude Code cloud sessions run them when you act on GitHub.
 
@@ -15,6 +15,14 @@ Status: 0.1.0. Used daily by its author; expect rough edges. See [CHANGELOG.md](
 5. **Gate 2.** The build arrives as a `segoy:impl` PR with evidence for every acceptance criterion. Merge to accept; a short retro PR follows.
 
 Nothing merges itself, and nothing personal leaves the brain except through a PR you merge. Details: [docs/README.md](docs/README.md).
+
+## What comes next
+
+- **The idea studio**: a web page where you see all your ideas and shape one into a product plan.
+- **Your own builder**: hand the product plan to the tool you build with, instead of steps 4 and 5 above.
+- **[Otak](https://github.com/tharna/otak)**: an Android app that catches ideas, and listeners that propose them from security announcements, components and user feedback.
+
+The plan is in [docs/implementation-plan.md](docs/implementation-plan.md), and the work is in the [milestones](https://github.com/tharna/segoy/milestones).
 
 ## Quick start
 

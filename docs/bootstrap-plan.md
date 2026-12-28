@@ -2,6 +2,8 @@
 
 > **Roke** is the author's own brain repo (private). These docs use it as the worked example; read it as "your brain", the private repo you create from `kit/brain`.
 
+> **History.** M0 to M4 are done and M5 is partly built. What was left of M5 and M6, and the Otak milestones, moved to [`implementation-plan.md`](implementation-plan.md) on 2026-12-28. O0 is done; O2, O3 and O5 are dropped from Otak (ADR-025). The text below is kept as it was.
+
 Version 0.1, 2026-11-14. How to get from nothing to a self-hosting Segoy. Written so Claude Code can execute it milestone by milestone. Until M3 the pipeline does not exist, so M0–M3 are built in ordinary Claude Code sessions with the owner approving a short plan before each milestone and merging PRs. From M4, Segoy changes go through Segoy.
 
 ## Manual steps for the owner (once)

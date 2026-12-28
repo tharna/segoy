@@ -6,6 +6,9 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 
 ## Unreleased
 
+### Decided
+- Segoy ends at the product plan, and each project says who builds (ADR-023). An idea studio as a static web page (ADR-024). Otak only captures (ADR-025), with separate doors for the owner's words and other people's (ADR-026). Subscription only, no usage-based costs (ADR-027). Nothing changes in the kit yet; the work is planned in `docs/implementation-plan.md`.
+
 ### Added
 - Brain skill `segoy-weekly-review` and task `tasks/brain-weekly-review.md` (Sunday 18:00 Europe/Helsinki): one `segoy:review` PR a week with the journal digest, notes filed to `knowledge/raw/`, decision records, parked and rejected idea stubs, state corrections, stuck ideas and at most five ways proposals; nothing in an empty week (I-20261116-2). Run `segoy sync` in the brain and create the task by hand.
 - Protocol `review` block (§3.9), validated by `protocol.sh`.
