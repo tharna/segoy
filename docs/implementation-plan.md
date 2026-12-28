@@ -33,7 +33,7 @@ Some things do not need to wait: *Recognise bug reports and hidden ideas*, *Defi
 
 Everyone knows who builds, nothing is built twice, nothing is lost at the usage limit, and nothing costs extra.
 
-**Done when:** A project set to an external builder gets its plan as a `segoy:product` PR format that passes all checks, and Segoy's own builder cannot start on it.
+**Done when:** A project can be set to an external builder, a product plan in the new format passes all checks, and Segoy's own builder cannot start on one.
 
 [Milestone on GitHub](https://github.com/tharna/segoy/milestone/1)
 
