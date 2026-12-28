@@ -139,7 +139,8 @@ def has_label(l): any(.labels[]?; .name == l);
 def merged: .pull_request.merged_at;
 # reports: the text of each `report` block, readable or not. Examples in a four-backtick fence do not count.
 def reports: ("\n" + (.body // "") | gsub("\r"; "") | gsub("\n````[^\n]*\n[\\s\\S]*?\n````[^\n]*"; "")) | split("\n```segoy\n")[1:]
-  | map(split("\n```")[0] | select(test("\\bkind\"?\\s*:\\s*\"?report\\b")));
+  | map(split("\n```")[0] | select((fromjson? // null) as $b | if ($b | type) == "object" then $b.kind == "report"
+    else test("\\bkind\"?\\s*:\\s*\"?report\\b") end));
 def final_report: idea as $id | reports | length == 1
   and (.[0] | (fromjson? // null) | type == "object" and .final == true and .idea == $id);
 def failed(skills): [.[] | select(agent) | select(any(runs[]; (.skill // "" | tostring | ltrimstr("segoy-")) as $s

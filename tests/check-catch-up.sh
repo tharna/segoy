@@ -165,10 +165,17 @@ r "report that is not valid JSON" building '"\n```segoy\n{\"kind\": \"report\", 
 r "report for another ID" building 'block(report(B; true))' "$g7"
 r "Segoy'\''s own retro" building 'ran(day(9); "segoy-retro"; "ok"; A).body' nothing
 r "own retro that shows a report as an example" building '"\n````markdown" + block(report(A; true)) + "````\n" + ran(day(9); "segoy-retro"; "ok"; A).body' nothing
+r "own retro whose run block mentions a report" building 'block({v: 1, kind: "run", skill: "segoy-retro", next: "kind: report comes later"})' nothing
+r "report after an example of one" building '"\n````markdown" + block(report(B; false)) + "````\n" + block(report(A; true))' "$g7"
+r "report whose block is never closed" building '"\n```segoy\n" + (report(A; true) | tojson)' "$g7"
+r "two reports in one PR" building 'block(report(A; false)) + block(report(A; true))' "$g7"
 r "own retro without any block" building '"The report kind is not used."' nothing
 r "retro with no body" building null nothing
 r "report while the idea is parked" parked 'block(report(A; false))' nothing
 r "report while the idea waits for an answer" needs-input 'block(report(A; true))' nothing
+t "builder: segoy, both gates and the retro missed" gate-sync 'w(idea(1; A; "promoted"); {items: [merged(7; "segoy:plan"; A; day(8)), merged(8; "segoy:impl"; A; day(9)),
+  retro(9; A; day(10); ran(day(10); "segoy-retro"; "ok"; A).body)]})' "todo gate-sync I-20260101-1 u/7 since 2026-01-08T08:00:00Z
+todo gate-sync I-20260101-1 u/8 since 2026-01-09T08:00:00Z"
 t "report closed without merging" gate-sync 'w(idea(1; A; "building"); {items: [retro(7; A; day(9); block(report(A; true))) | .pull_request.merged_at = null]})' nothing
 t "fresh report" gate-sync 'w(idea(1; A; "building"); {items: [retro(7; A; fresh; block(report(A; true)))]})' nothing
 two() { echo "{items: [retro(8; A; day(10); block(report(A; $2))), retro(7; A; day(9); $1)]}"; }
