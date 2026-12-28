@@ -56,13 +56,17 @@ for msg in "question: bad field idea" "bad field round" "array of 1-3 questions"
            "impl: bad field deviations" "impl: bad field tests" \
            "review: bad field week" "review: bad field period" "review: proposals[0]: bad field id" \
            "proposals[0]: bad field target" "proposals[1]: bad field source" "proposal ids must be unique" \
-           "review: bad field filed" "review: bad field stuck" "review: bad field stats"; do
+           "review: bad field filed" "review: bad field stuck" "review: bad field stats" \
+           "product: missing field: name" "product: bad field points" "product: bad field open_questions" \
+           "product: assumptions[0]: bad field source" "product: bad field checks" \
+           "report: missing field: version" "report: bad field finished" "report: bad field final" "report: bad field proposals"; do
   check "protocol reports: $msg" grep -qF "$msg" "$proto_out"
 done
 check "protocol: unclosed block reported" sh -c "$proto $pf/unclosed.md | grep -q 'block not closed'"
 check "protocol: each bad idea reported once" sh -c "[ \$(grep -c 'bad field idea' '$proto_out') -eq 1 ]"
-check "protocol: four-backtick examples are skipped" sh -c "$proto $pf/valid.md | grep -q '^9 block'"
+check "protocol: four-backtick examples are skipped" sh -c "$proto $pf/valid.md | grep -q '^11 block'"
 rm -f "$proto_out"
+check "protocol: product and report refuse each missing field" tests/check-required-fields.sh
 
 check "brain template: structure, frontmatter, labels, config" tests/check-brain-template.sh
 check "segoy init brain and doctor (offline)" tests/check-init-doctor.sh

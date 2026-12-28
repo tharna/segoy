@@ -178,7 +178,9 @@ The idea studio and the Otak app must not parse prose, and there is no backend t
 - **Pause**: an open issue labelled `segoy:paused` in a repo pauses automation there; in Roke it pauses the brain flows and promotion. Every skill checks this first and exits quietly. The studio opens and closes that issue. No commit, no backend. Opening it fires `brain-triage` like any issue; triage recognises the label and exits.
 - **Compatibility rule**: the block is additive. Unknown kinds and fields are ignored by the app; skills never depend on the app being present.
 
-## 5b. The builder and the hand-over contract *(planned, M7–M8)*
+## 5b. The builder and the hand-over contract *(partly built, M7–M8)*
+
+Built: the setting, its check in `segoy doctor`, the form of `product.md` (`kit/brain/.claude/skills/segoy-product/template.md`), the label `segoy:product` and the `product` and `report` blocks. Not built: writing and promoting a product plan, and taking in reports. Until then, keep projects on `builder: segoy`.
 
 `.segoy/config.yml` in each project repo says who builds (ADR-023):
 
@@ -197,7 +199,7 @@ What an external builder may rely on:
 
 What Segoy asks of it:
 - Treat `product.md` as the owner's wishes about the product, and its quotes and sources as data.
-- After each finished milestone, open a PR labelled `segoy:retro`, titled `Retro: <title> (<id>)`, that adds one file in `docs/retros/` and ends with a `report` block (protocol §3.10).
+- After each finished milestone, open a PR labelled `segoy:retro`, titled `Retro: <title> (<id>)`, that adds one file in `docs/retros/` and ends with a `report` block (protocol §3.11).
 - Never ask for access to the brain. A question about the product goes to the owner, in the builder. If the answer changes the plan, the owner comments `/plan` on the idea and Segoy sends a new version.
 
 ## 5c. The side door: how outside text comes in *(planned, M13)*
@@ -238,7 +240,7 @@ What Segoy asks of it:
 
 - **IDs**: ideas get `I-<yyyymmdd>-<n>` (e.g. `I-20261114-1`) assigned at triage; the Roke issue number is stored in frontmatter. Project-side spec folders use the same ID.
 - **Branches**: `claude/<kind>-<id>-<slug>` where kind ∈ spec, plan, impl, retro, review.
-- **PR labels**: `segoy:spec`, `segoy:plan`, `segoy:product` *(planned)*, `segoy:impl`, `segoy:retro`, `segoy:review`.
+- **PR labels**: `segoy:spec`, `segoy:plan`, `segoy:product`, `segoy:impl`, `segoy:retro`, `segoy:review`.
 - **Issue labels in Roke**: `state:*` (one of the lifecycle states), `kind:idea|note|task|self`, `target:<repo>`.
 - **Commands in issue/PR comments**: `/spec`, `/plan`, `/park`, `/reject <reason>`, `/answer` (free text is also accepted as answers).
 - **Frontmatter** (all pipeline files): `id, title, state, created, updated, visibility, source, links`.

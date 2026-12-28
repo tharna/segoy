@@ -58,3 +58,15 @@ Triage comment with questions.
 {"v": 1, "kind": "run", "skill": "segoy-retro", "repo": "example/app", "idea": "I-20260101-1", "started": "2026-01-02T06:40:00Z",
  "finished": "2026-01-02T06:44:00Z", "outcome": "ok", "next": "owner: review and merge", "trigger": "catch-up"}
 ```
+
+```segoy
+{"v": 1, "kind": "product", "idea": "I-20260101-1", "name": "Example list", "summary": "A shared list that is quick to add to.",
+ "points": 5, "open_questions": 1,
+ "assumptions": [{"text": "Used mostly on a phone", "confidence": "likely", "source": "brain"}],
+ "omitted_private": 2, "checks": {"leak-check": "pass"}}
+```
+
+```segoy
+{"v": 1, "kind": "report", "idea": "I-20260101-1", "finished": ["Lists can be shared", "Entry works offline"],
+ "version": "0.2.0", "final": false, "proposals": ["Ask about offline use before the plan"]}
+```

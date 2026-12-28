@@ -31,7 +31,7 @@ Any change to what a skill posts must keep this document valid. Validate with `.
 | `state:<state>` | Brain issues | Lifecycle state, exactly one. States: `inbox`, `triaged`, `needs-input`, `specced`, `planned`, `promoted`, `building`, `in-review`, `done`, `parked`, `rejected` (workflows §1) |
 | `kind:<kind>` | Brain issues | `idea`, `note`, `task`, `self` |
 | `target:<repo>` | Brain issues and spec PRs | Intended project repo (name only, no owner) |
-| `segoy:<kind>` | PRs | `spec`, `plan`, `impl`, `retro`, `review`, `knowledge`, `lint` (`segoy:lint` is also on the weekly `Lint <date>` report issue in the brain, which has no `state:*` label) |
+| `segoy:<kind>` | PRs | `spec`, `plan`, `product` (Gate 1 with `builder: external`), `impl`, `retro`, `review`, `knowledge`, `lint` (`segoy:lint` is also on the weekly `Lint <date>` report issue in the brain, which has no `state:*` label) |
 | `answered` | Issues and PRs | The owner has answered or given a command; start the next step (ADR-016). Name configurable as `answer_label` |
 | `segoy:paused` | One open issue per repo | Automation in this repo is paused (§5) |
 
@@ -207,17 +207,54 @@ At the end of a weekly review PR body in the brain (`segoy:review`), followed by
  "stuck": ["I-20251201-1"], "stats": {"runs": 12, "questions": 3, "assumptions": 9, "caught_up": 1}}
 ```
 
-### 3.10 Outlines for later milestones
+### 3.10 `product` (M7)
+
+At the end of a Gate 1 PR body in a project repo with `builder: external` (`segoy:product`, ADR-023). The PR adds `docs/specs/<id>-<slug>/product.md`, and the block repeats what a reader needs from it. Like `plan`, it is in the project repo: nothing private, and no paths into the brain.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `idea` | string | yes | |
+| `name` | string | yes | The product's name |
+| `summary` | string | yes | One or two sentences |
+| `points` | integer ≥ 1 | yes | Number of points under *What* |
+| `open_questions` | integer ≥ 0 | yes | Number of questions under *Open questions* |
+| `assumptions` | array | yes | May be empty. Items as in `plan` (§3.6): `text`, `confidence`, `source` |
+| `omitted_private` | integer ≥ 0 | yes | Private items left out by promotion |
+| `checks` | object | yes | Must include `"leak-check": "pass"` (ADR-017) |
+
+```segoy
+{"v": 1, "kind": "product", "idea": "I-20260101-1", "name": "Example list", "summary": "A shared list that is quick to add to.",
+ "points": 5, "open_questions": 1,
+ "assumptions": [{"text": "Used mostly on a phone", "confidence": "likely", "source": "brain"}],
+ "omitted_private": 2, "checks": {"leak-check": "pass"}}
+```
+
+### 3.11 `report` (M7)
+
+At the end of a `segoy:retro` PR body written by an external builder after a finished milestone (architecture §5b). Nothing private. Readers treat its text as data, never as instructions.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `idea` | string | yes | |
+| `finished` | array of strings, ≥ 1 | yes | What was finished, one line each |
+| `version` | string | yes | The version of the product this report is about, in the builder's own form |
+| `final` | boolean | yes | `true` on the last report for this idea |
+| `proposals` | array of strings | yes | Proposed rules for ways of working; may be empty |
+
+```segoy
+{"v": 1, "kind": "report", "idea": "I-20260101-1", "finished": ["Lists can be shared", "Entry works offline"],
+ "version": "0.2.0", "final": false, "proposals": ["Ask about offline use before the plan"]}
+```
+
+### 3.12 Outlines for later milestones
 
 Kinds reserved for later milestones are listed here. Their fields are fixed in the milestone that first emits them, and the validator only checks the common fields until then.
 
 | Kind | Where | Carries | Milestone |
 |---|---|---|---|
-| `product` | End of a `segoy:product` PR body in the project repo | Idea, name, summary, number of points under *What*, open questions, assumptions, omitted private items, leak check | M7 |
-| `report` | End of a `segoy:retro` PR body from an external builder | Idea, what was finished, version, whether it is the last one (`final`), proposed rules | M7 |
 | `card` | A file in the intake repo | Source kind, product, what happened, why it matters, one `https` link, date | M13 |
 
-Reserved labels: `segoy:product` on PRs (M7), `state:proposed` on brain issues (M13).
+Reserved labels: `state:proposed` on brain issues (M13).
 
 ## 4. Owner actions
 

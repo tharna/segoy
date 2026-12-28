@@ -4,6 +4,10 @@ project_repo: <owner>/<repo>
 
 answer_label: answered
 
+# Who builds here (ADR-023): segoy (Segoy's own tasks) or external (another tool).
+# No quotes. A missing or empty value means segoy.
+builder: segoy
+
 # Leak check (ADR-017). Extra rules or paths to skip, for repos that legitimately
 # document patterns or keep test fixtures. One per line under each key, "- " prefixed.
 leak_skip_rules:

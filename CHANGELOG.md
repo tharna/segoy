@@ -6,6 +6,8 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-28
+
 ### Decided
 - Segoy ends at the product plan, and each project says who builds (ADR-023). An idea studio as a static web page (ADR-024). Otak only captures (ADR-025), with separate doors for the owner's words and other people's (ADR-026). Subscription only, no usage-based costs (ADR-027). The work is planned in `docs/implementation-plan.md`.
 
@@ -20,6 +22,8 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 
 - Catch-up runs find work that never started (ADR-027, #56). New helper `.claude/scripts/catch-up.sh` and a daily schedule for `brain-plan-promote-<repo>`, `brain-gate-sync-<repo>`, `project-implement` and `project-retro`; the `brain-respond` sweep also finds captures that were never triaged and labelled answers whose event was lost. Merges, closes and captures 2 hours to 14 days old are picked up once. Run `segoy sync`, then follow `migrations/0.2.0.md`.
 - Protocol: optional `run` field `trigger` (`catch-up`). The weekly review counts the steps started that way (`stats.caught_up`).
+- Project setting `builder: segoy | external` in `.segoy/config.yml` (ADR-023, #54). A missing value means `segoy`, so existing projects behave as before. `segoy doctor` checks the value and, for `external`, names the three tasks the project should not have. Do not switch yet: product plans are not promoted until #60 and #61 (`migrations/0.2.0.md`).
+- The form of a product plan (`segoy-product/template.md` in the brain kit), the project label `segoy:product`, and protocol blocks `product` (§3.10) and `report` (§3.11), validated by `protocol.sh` (#54). Run `segoy sync` in the brain and project repos.
 
 ### Changed
 - **Run now** on those tasks is a catch-up run: it takes the oldest missed item instead of the newest, leaves a merge alone for 2 hours, and no longer repeats a step whose PR was closed or whose run failed. To start such a step again, comment `retry` on the merged PR that starts it (#56).
