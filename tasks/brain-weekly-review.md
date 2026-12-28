@@ -16,6 +16,7 @@ Once a week, files the brain's housekeeping into one `segoy:review` PR: journal 
 ## Prompt
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run the segoy-weekly-review skill: follow .claude/skills/segoy-weekly-review/SKILL.md
 in the brain checkout exactly. You may push only to a new claude/ branch in the brain;
 never to its default branch, and never to a project repo.

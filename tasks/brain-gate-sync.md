@@ -16,6 +16,7 @@ Records your Gate 1 and Gate 2 decisions in the brain when you merge or close a 
 ## Prompt
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run the segoy-gate-sync skill for the closed pull request in the GitHub trigger context.
 Follow .claude/skills/segoy-gate-sync/SKILL.md (in the brain checkout) exactly.
 Change only the idea's issue in the brain; never write to <owner>/<repo>.

@@ -7,7 +7,7 @@ created: 2026-12-28
 # ADR-027: Runs are paid by the subscription only
 
 ## Context
-Segoy's runs draw on the owner's Claude subscription. The documentation for scheduled tasks (checked 2026-12-28) says that a run over the subscription's limit is refused until the window resets, unless usage credits are on, in which case it continues at a metered price. GitHub events above the hourly caps are dropped. An API key set in the environment takes precedence over the subscription in Claude Code.
+Segoy's runs draw on the owner's Claude subscription. The documentation for scheduled tasks (checked 2026-12-28) says that a run over the subscription's limit is refused until the window resets, unless usage credits are on, in which case it continues at a metered price. GitHub events above the hourly caps are dropped. An API key (`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or `apiKeyHelper`) takes precedence over the subscription in the CLI, the Agent SDK and GitHub Actions. [Cloud sessions](https://code.claude.com/docs/en/authentication) ignore all three and always use the subscription, so in scheduled tasks the open cost is usage credits; keys matter for runs outside the cloud.
 
 So one setting or one forgotten key can turn a fixed cost into an open one, and staying within the limit means that some events are lost.
 

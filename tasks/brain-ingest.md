@@ -17,6 +17,7 @@ Turns each new file under `knowledge/raw/` into one `segoy:knowledge` PR in the 
 ## Prompt
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run the segoy-ingest skill for the merged PR in the GitHub trigger context, or with Run now
 for raw files not yet ingested. Follow .claude/skills/segoy-ingest/SKILL.md in the brain
 checkout exactly. You may push only to new claude/ branches in the brain; never to its

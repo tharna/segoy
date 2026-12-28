@@ -17,6 +17,7 @@ Once a week, checks the brain's health: contradictions between pages, orphan and
 ## Prompt
 
 ```
+Preflight: if `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, stop and say which one. Print the name, never the value.
 Run the segoy-lint skill: follow .claude/skills/segoy-lint/SKILL.md in the brain checkout
 exactly. You may push only to a new claude/ branch in the brain; never to its default
 branch, and never to any other repository.
