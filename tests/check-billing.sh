@@ -55,6 +55,32 @@ env:
   plant $f 1 "Anthropic API key" "run: echo $key"
 done
 
+# Minified settings, a file name with a space, CRLF, called from inside the repo.
+r="$T/my repo"; mkdir -p "$r/.claude" "$r/.github/workflows"
+printf '{"apiKeyHelper":"%s","env":{"ANTHROPIC_API_KEY":"%s","ANTHROPIC_AUTH_TOKEN":"%s"}}' "$val" "$val" "$val" > "$r/.claude/settings.json"
+printf 'env:\r\n  ANTHROPIC_API_KEY: %s\r\n' "$val" > "$r/.github/workflows/my flow.yml"
+root=$(pwd)
+(cd "$r" && "$root/$S" doctor --offline) > "$T/out" 2>&1
+if [ "$(grep -c '^FAIL .*(ADR-027); remove it$' "$T/out")" -eq 4 ] && grep -qF 'FAIL .github/workflows/my flow.yml:2: ANTHROPIC_API_KEY' "$T/out" \
+   && ! grep -qF "$val" "$T/out"; then
+  ok "several names on one line, file name with a space, CRLF"
+else
+  bad "several names on one line, file name with a space, CRLF"; cat "$T/out"
+fi
+
+# A file doctor cannot read must not count as clean. Root can read everything, so skip there.
+if [ "$(id -u)" -ne 0 ]; then
+  mkdir -p "$T/locked/.claude"; echo '{}' > "$T/locked/.claude/settings.json"; chmod 000 "$T/locked/.claude/settings.json"
+  $S doctor --offline "$T/locked" > "$T/out" 2>&1
+  if grep -qF "FAIL cannot read .claude/settings.json" "$T/out" && ! grep -qF "$okline" "$T/out"; then
+    ok "unreadable settings are not reported clean"
+  else
+    bad "unreadable settings are not reported clean"; cat "$T/out"
+  fi
+else
+  echo "skip  unreadable settings are not reported clean (running as root)"
+fi
+
 # clean DESC DIR — doctor must pass and report no billing finding.
 clean() {
   if $S doctor --offline "$2" > "$T/out" 2>&1 && grep -qF "$okline" "$T/out" && ! grep -qF ADR-027 "$T/out"; then
@@ -97,5 +123,19 @@ for f in tasks/*.md; do
   [ "$f" = tasks/README.md ] && continue
   first=$(awk '/^## Prompt/ { p = 1; next } p && /^```/ { getline; print; exit }' "$f")
   if [ "$first" = "$pre" ]; then ok "$f: prompt starts with the preflight line"; else bad "$f: prompt starts with the preflight line"; fi
+done
+
+# No document may show how to get or pass an API key.
+if git grep -nIiE 'anthropic_api_key:|(export|set) +ANTHROPIC_(API_KEY|AUTH_TOKEN)|(console\.anthropic|platform\.claude)\.com|(create|generate|get|add) (an|your)( anthropic| claude)? api key' -- '*.md' > "$T/out"; then
+  bad "no document tells the reader to create an API key"; cat "$T/out"
+else
+  ok "no document tells the reader to create an API key"
+fi
+for f in docs/architecture.md docs/prd.md docs/research-brief.md; do
+  if grep -iE 'github action' "$f" | grep -iE 'fallback|swapped|moved to' | grep -qv 'subscription OAuth token'; then
+    bad "$f: GitHub Action fallback names the subscription token"
+  else
+    ok "$f: GitHub Action fallback names the subscription token"
+  fi
 done
 exit "$fail"
