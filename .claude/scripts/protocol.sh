@@ -32,11 +32,26 @@ def need(f; ok; msg): if (has(f) | not) then "missing field: \(f)"
 def opt(f; ok; msg): if (has(f) | not) then empty
                       elif (.[f] | ok) then empty
                       else "bad field \(f): \(msg)" end;
+def assumptions_check:
+  need("assumptions"; type == "array"; "must be an array"),
+  ( (.assumptions // []) | if type == "array" then
+      ( to_entries[] | .key as $i | .value |
+        if type != "object" then "assumptions[\($i)] is not an object"
+        else
+          need("text"; str_ok; "must be a non-empty string"),
+          need("confidence"; IN("firm","likely","guess"); "must be firm|likely|guess"),
+          need("source"; str_ok and (test("^(self|ways|decisions|ideas|knowledge|journal)/") | not); "must be owner-stated, brain, spec or a project path (never a brain path)")
+          | "assumptions[\($i)]: " + .
+        end )
+    else empty end );
+def private_check:
+  need("omitted_private"; type == "number" and . >= 0 and . == floor; "must be an integer >= 0"),
+  need("checks"; type == "object" and .["leak-check"] == "pass"; "must include \"leak-check\": \"pass\"");
 if type != "object" then "block is not a JSON object"
 else
   need("v"; . == 1; "must be 1"),
   need("kind"; str_ok; "must be a non-empty string"),
-  ( if (.kind | IN("question","answer","spec","plan","decision","impl")) then empty
+  ( if (.kind | IN("question","answer","spec","plan","product","decision","impl","report")) then empty
     else opt("idea"; idea_ok; "must look like I-<yyyymmdd>-<n>") end ),
   ( if .kind == "question" then
       need("idea"; idea_ok; "must look like I-<yyyymmdd>-<n>"),
@@ -80,21 +95,24 @@ else
     elif .kind == "plan" then
       need("idea"; idea_ok; "must look like I-<yyyymmdd>-<n>"),
       need("summary"; str_ok; "must be a non-empty string"),
-      need("assumptions"; type == "array"; "must be an array"),
-      ( (.assumptions // []) | if type == "array" then
-          ( to_entries[] | .key as $i | .value |
-            if type != "object" then "assumptions[\($i)] is not an object"
-            else
-              need("text"; str_ok; "must be a non-empty string"),
-              need("confidence"; IN("firm","likely","guess"); "must be firm|likely|guess"),
-              need("source"; str_ok and (test("^(self|ways|decisions|ideas|knowledge|journal)/") | not); "must be owner-stated, brain, spec or a project path (never a brain path)")
-              | "assumptions[\($i)]: " + .
-            end )
-        else empty end ),
+      assumptions_check,
       need("tasks"; type == "array" and length >= 1 and all(.[]; type == "object" and (.id | type == "string") and (.title | type == "string" and length > 0)); "must be a non-empty array of {id, title}"),
       need("size"; IN("S","M","L"); "must be S|M|L"),
-      need("omitted_private"; type == "number" and . >= 0 and . == floor; "must be an integer >= 0"),
-      need("checks"; type == "object" and .["leak-check"] == "pass"; "must include \"leak-check\": \"pass\"")
+      private_check
+    elif .kind == "product" then
+      need("idea"; idea_ok; "must look like I-<yyyymmdd>-<n>"),
+      need("name"; str_ok; "must be a non-empty string"),
+      need("summary"; str_ok; "must be a non-empty string"),
+      need("points"; type == "number" and . >= 1 and . == floor; "must be an integer >= 1"),
+      need("open_questions"; type == "number" and . >= 0 and . == floor; "must be an integer >= 0"),
+      assumptions_check,
+      private_check
+    elif .kind == "report" then
+      need("idea"; idea_ok; "must look like I-<yyyymmdd>-<n>"),
+      need("finished"; type == "array" and length >= 1 and all(.[]; str_ok); "must be a non-empty array of non-empty strings"),
+      need("version"; str_ok; "must be a non-empty string"),
+      need("final"; type == "boolean"; "must be true or false"),
+      need("proposals"; type == "array" and all(.[]; str_ok); "must be an array of non-empty strings")
     elif .kind == "decision" then
       need("idea"; idea_ok; "must look like I-<yyyymmdd>-<n>"),
       need("gate"; IN("triage","spec","plan","impl","other"); "must be triage|spec|plan|impl|other"),

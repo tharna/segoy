@@ -37,3 +37,13 @@
  "proposals": [{"id": "x", "text": "a", "target": "self/goals.md", "source": "D-1"}, {"id": "x", "text": "b", "target": "ways/a.md", "source": ""}],
  "filed": {"notes": -1}, "stuck": ["idea"], "stats": []}
 ```
+
+```segoy
+{"v": 1, "kind": "product", "idea": "I-20260101-1", "summary": "x", "points": 0, "open_questions": "none",
+ "assumptions": [{"text": "a", "confidence": "firm", "source": "self/goals.md"}],
+ "omitted_private": 0, "checks": {}}
+```
+
+```segoy
+{"v": 1, "kind": "report", "idea": "I-20260101-1", "finished": [], "final": "yes", "proposals": [""]}
+```

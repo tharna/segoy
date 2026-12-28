@@ -39,6 +39,18 @@ EOF
   [ "$found" -eq 1 ] || d_ok "no API key settings in .claude settings or workflows"
 }
 
+# doctor_builder DIR — check `builder` in a project's config (ADR-023). Says nothing for
+# segoy, which is also what a missing or empty value means.
+doctor_builder() {
+  b=$(config_value "$1" builder)
+  case $b in
+    ''|segoy) ;;
+    external)
+      say "info builder: external; this project should not have the scheduled tasks project-implement, project-implement-pr and project-retro (doctor cannot see tasks: check them at claude.ai/code)" ;;
+    *) d_fail "config has builder: $b; write builder: segoy or builder: external, without quotes" ;;
+  esac
+}
+
 doctor_offline() {
   dir=$1
   cfg=$dir/.segoy/config.yml
@@ -60,6 +72,7 @@ doctor_offline() {
   for k in $keys; do
     [ -n "$(config_value "$dir" "$k")" ] || d_fail "config lacks $k"
   done
+  [ "$kind" != project ] || doctor_builder "$dir"
   if [ -f "$dir/CLAUDE.md" ]; then d_ok "CLAUDE.md present"; else d_fail "CLAUDE.md missing"; fi
 
   if [ -f "$dir/.segoy/labels.json" ] && jq -e '.labels | length > 0' "$dir/.segoy/labels.json" >/dev/null 2>&1; then

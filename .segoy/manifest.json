@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "segoy": "0.1.0+d3328c0",
+  "segoy": "0.2.0+959f249",
   "kit": "project",
   "files": {
     ".claude/scripts/leak-guard.sh": "637e48108fd421ae5cd91d056114d53d2e9fa891",
@@ -10,7 +10,7 @@
     ".claude/settings.json": "9e9259285080c132f73e5c62fd8f2812df0a5db7",
     ".github/workflows/segoy-leak-check.yml": "2a6ef03f8690aab0ec65e93eeaeae17533ad14ca",
     ".segoy/config.yml": "84fd45f18e8c492b50a17c9e1c112c49f11587d7",
-    ".segoy/labels.json": "f1b6c705e90fd7cb71b887367034eeae50224a8e",
+    ".segoy/labels.json": "afb701b5d353ba25e374872c28b0ac368e3942fb",
     "docs/retros/.gitkeep": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     "docs/specs/.gitkeep": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     ".claude/agents/implementer.md": "78990c825aa9ac01ab38700146ad696e73550104",
@@ -19,7 +19,7 @@
     ".claude/skills/segoy-implement/pr-body.md": "93e5e1781c8e325bcbca9647cb330225597e411c",
     ".claude/skills/segoy-retro/SKILL.md": "10c78594550ee976f8a94c365514946d32f32c21",
     ".claude/skills/segoy-retro/template.md": "a3567b52a87a2cae05fcdfa92867cf3ecc0960db",
-    ".claude/scripts/protocol.sh": "b302072e3b5acdba0301549414dc43e02107c207",
+    ".claude/scripts/protocol.sh": "e39a3644211a0dea05f5bedd15ab3e29e18ed781",
     ".claude/skills/segoy-sync/SKILL.md": "e29f6cd403ff9c527000a0fb9189a6e58cad7f69",
     ".claude/scripts/brain-lint.sh": "2031dd97dc5c50dbff9b64ecadaddbfeb3d14718",
     ".claude/scripts/catch-up.sh": "63eec4beb9a9edde98c6ce6d9ae57840eff2b4ea"

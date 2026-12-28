@@ -37,6 +37,45 @@ tn "doctor fails while project config has placeholders" $S doctor --offline "$T/
 sed -e 's/^owner: .*/owner: example/' -e 's#^project_repo: .*#project_repo: example/p#' "$T/p/.segoy/config.yml" > "$T/c" && cat "$T/c" > "$T/p/.segoy/config.yml"
 t  "doctor passes a filled project config offline" $S doctor --offline "$T/p"
 
+# builder (ADR-023): missing, empty and segoy give the same output; external advises; the rest fails.
+C=$T/p/.segoy/config.yml
+t  "new project: builder is segoy" grep -qx "builder: segoy" "$C"
+cp "$C" "$T/c.segoy"
+# doctor_with LINE — doctor's output (in $T/doc) with LINE as the builder line; empty LINE removes it.
+# shellcheck disable=SC2329  # used through t/tn
+doctor_with() {
+  grep -v '^builder:' "$T/c.segoy" > "$C"
+  [ -z "$1" ] || printf '%s\n' "$1" >> "$C"
+  $S doctor --offline "$T/p" > "$T/doc" 2>&1
+}
+t  "doctor: builder missing passes" doctor_with ""
+cp "$T/doc" "$T/doc.missing"
+tn "doctor: builder missing says nothing about it" grep -q builder "$T/doc"
+t  "doctor: builder segoy passes" doctor_with "builder: segoy"
+t  "doctor: builder segoy, same output as missing" cmp -s "$T/doc" "$T/doc.missing"
+t  "doctor: builder empty passes" doctor_with "builder:   # not decided"
+t  "doctor: builder empty, same output as missing" cmp -s "$T/doc" "$T/doc.missing"
+t  "doctor: builder external passes" doctor_with "builder: external"
+for task in project-implement project-implement-pr project-retro; do
+  t "doctor: builder external names $task" grep -qE "^info builder: external.* $task( |,)" "$T/doc"
+done
+tn "doctor: unknown builder fails" doctor_with "builder: someone"
+t  "doctor: unknown builder shows the accepted form" grep -q "^FAIL .*builder: segoy or builder: external, without quotes" "$T/doc"
+tn "doctor: quoted builder fails" doctor_with 'builder: "external"'
+CR=$(printf '\r')
+t  "doctor: CRLF config passes" doctor_with "builder: external$CR"
+t  "doctor: CRLF value read as external" grep -q "^info builder: external" "$T/doc"
+t  "doctor: trailing comment passes" doctor_with "builder: external   # another tool"
+t  "doctor: trailing comment ignored" grep -q "^info builder: external" "$T/doc"
+cp "$T/c.segoy" "$C"
+
+# The setting belongs to projects: doctor says nothing about it in a brain.
+git init -q "$T/brain"
+$S init brain --no-github "$T/brain" >/dev/null 2>&1 || bad "init brain"
+printf 'builder: someone\n' >> "$T/brain/.segoy/config.yml"
+$S doctor --offline "$T/brain" > "$T/doc" 2>&1
+tn "doctor: builder ignored in a brain" grep -q "builder" "$T/doc"
+
 # Existing CLAUDE.md is kept.
 git init -q "$T/q"; printf '# my own\n' > "$T/q/CLAUDE.md"
 out=$($S init project --no-github --ways "$T/ways" "$T/q" 2>&1)

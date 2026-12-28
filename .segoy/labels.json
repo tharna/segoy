@@ -2,6 +2,7 @@
   "v": 1,
   "labels": [
     {"name": "segoy:plan",   "color": "ff9a3c", "description": "Gate 1 plan PR"},
+    {"name": "segoy:product", "color": "ff9a3c", "description": "Gate 1 product plan PR, for an external builder"},
     {"name": "segoy:impl",   "color": "ff9a3c", "description": "Gate 2 implementation PR"},
     {"name": "segoy:retro",  "color": "ff9a3c", "description": "Retro PR"},
     {"name": "answered",     "color": "5cff8f", "description": "Owner replied: continue"},
