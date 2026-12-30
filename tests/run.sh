@@ -86,6 +86,7 @@ check "Gate 1 wording: edit plan.md or close to replan; Gate 2 unchanged (I-2026
 check "respond: kind:task straight to spec, answers kept with /spec, fixture dry run (I-20261116-8)" tests/check-respond.sh
 check "kit blocks: examples valid, check step in every posting skill, spec revise fixture (I-20261116-4)" tests/check-kit-blocks.sh
 check "catch-up: missed steps found once, errors never read as nothing to do (#56)" tests/check-catch-up.sh
+check "gate-sync: product plans and builder reports, dry runs of the four cases (#55)" tests/check-gate-sync.sh
 check "triage comment templates carry valid blocks" sh -c "grep -v '^\`\`\`\`' kit/brain/.claude/skills/segoy-triage/comment.md | $proto - | grep -q '^2 block'"
 
 printf '\n%d passed, %d failed\n' "$passed" "$failed"

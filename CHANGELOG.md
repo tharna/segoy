@@ -6,6 +6,19 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 
 ## Unreleased
 
+### Fixed
+- The commit leak check fails closed (#58): a crash, a timeout, a missing `jq` or a path it cannot follow blocks the commit and says why. It now also sees `git -C`, `git -c`, `git commit -a`, `git add x && git commit`, renamed files and staged content that differs from the disk, and accepts file names with spaces. Run `segoy sync` in project repos; one that changed `.claude/settings.json` gets a conflict to merge by hand. Needs Claude Code 2.1.295 or later.
+- The `segoy-leak-check` workflow checks renamed files and handles any file name (#58).
+- `leak-guard.sh` exits 2 when a pattern cannot be checked, such as an invalid denylist line, instead of passing (#58). Run `segoy sync` in the brain too, and fix any denylist line it names.
+
+## 0.3.0 - 2026-12-28
+
+### Added
+- `segoy-gate-sync` follows an idea through an external builder (#55). A merged `segoy:product` PR moves the idea to `building`; a closed one asks: replan, park or reject. A merged `segoy:retro` PR with a `report` block becomes a comment on the idea, and the last report (`"final": true`) also sets `done` and closes the issue. A retro without a `report` block changes nothing, so projects with `builder: segoy` go through the same states as before. Run `segoy sync` in the brain, then change the label filter of each `brain-gate-sync-<repo>` task (`migrations/0.3.0.md`).
+
+### Fixed
+- `catch-up.sh plan` counts `segoy:product` PRs as plans. Before, `replan` after a closed product PR was ignored when the spec was merged more than 14 days ago, and an idea taken out of parking was planned again unasked (#55).
+
 ## 0.2.0 - 2026-12-28
 
 ### Decided
@@ -36,9 +49,6 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 - `segoy-plan` step 4 states that a target repo that is missing, or holds only the `segoy init project` scaffold with no commits of its own, counts as a new project and needs a PoC first (I-20261116-1; behaviour unchanged).
 
 ### Fixed
-- The commit leak check fails closed (#58): a crash, a timeout, a missing `jq` or a path it cannot follow blocks the commit and says why. It now also sees `git -C`, `git -c`, `git commit -a`, `git add x && git commit`, renamed files and staged content that differs from the disk, and accepts file names with spaces. Run `segoy sync` in project repos; one that changed `.claude/settings.json` gets a conflict to merge by hand. Needs Claude Code 2.1.295 or later.
-- The `segoy-leak-check` workflow checks renamed files and handles any file name (#58).
-- `leak-guard.sh` exits 2 when a pattern cannot be checked, such as an invalid denylist line, instead of passing (#58). Run `segoy sync` in the brain too, and fix any denylist line it names.
 - `segoy-triage` numbers idea IDs from ideas and tasks updated today, so late triage cannot reuse an ID.
 - `segoy sync --pr-footer` refuses a footer whose `segoy` blocks fail `protocol.sh`, and the `segoy-sync` skill lists every `run` field, after a sync PR carried `"type"` instead of `"kind"`.
 
