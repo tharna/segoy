@@ -20,7 +20,8 @@ jobs:
       - name: Leak check on files changed by this PR
         run: |
           base="${{ github.event.pull_request.base.sha }}"
-          files=$(git diff --name-only --diff-filter=AM "$base"...HEAD)
-          if [ -z "$files" ]; then echo "no changed files"; exit 0; fi
-          # shellcheck disable=SC2086
-          .claude/scripts/project-leak-check.sh $files
+          list="$RUNNER_TEMP/changed-files"
+          # NUL-separated for any file name; --no-renames so a renamed file counts as added.
+          git diff --name-only -z --no-renames --ignore-submodules=all --diff-filter=AMT "$base"...HEAD > "$list"
+          if [ ! -s "$list" ]; then echo "no changed files"; exit 0; fi
+          xargs -0 .claude/scripts/project-leak-check.sh < "$list"

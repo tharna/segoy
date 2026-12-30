@@ -105,4 +105,16 @@ if [ "$rc" -eq 2 ]; then ok "hook blocks a leaking commit (exit 2)"; else bad "h
 if printf '{"tool_input":{"command":"ls"}}' | .claude/hooks/leak-check-commit.sh >/dev/null 2>&1; then ok "hook ignores other commands"; else bad "hook ignores other commands"; fi
 printf 'leak_exclude:\n  - "leak.md"   # a trailing comment must not break the entry\n' >> .segoy/config.yml
 if printf '%s' "$hook" | .claude/hooks/leak-check-commit.sh >/dev/null 2>&1; then ok "hook honours leak_exclude from config"; else bad "hook honours leak_exclude from config"; fi
+
+# The workflow's own script: any file name, and a renamed file counts as added.
+git add -A; git commit -qm base; base=$(git rev-parse HEAD)
+awk 'on { sub(/^ {10}/, ""); print } /^ +run: \|/ { on = 1 }' .github/workflows/segoy-leak-check.yml \
+  | sed "s/\\\${{ github.event.pull_request.base.sha }}/$base/" > "$T/ci.sh"
+# shellcheck disable=SC2329  # used through t/tn
+ci() { RUNNER_TEMP=$T bash -eo pipefail "$T/ci.sh"; }
+printf 'clean\n' > "a b.md"; seq 1 40 > old.md; git add -A; git commit -qm clean
+t  "workflow passes clean files, also with spaces in the name" ci
+sed -i.bak "s/^base=.*/base=$(git rev-parse HEAD)/" "$T/ci.sh"
+git mv old.md new.md; printf 'reach me at %s\n' "$mail" >> new.md; git add new.md; git commit -qm rename
+tn "workflow catches a leak in a renamed file" ci
 exit $fail

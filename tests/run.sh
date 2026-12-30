@@ -74,6 +74,7 @@ check "segoy init brain and doctor (offline)" tests/check-init-doctor.sh
 check "segoy doctor: API key settings fail, preflight line in every task prompt (ADR-027)" tests/check-billing.sh
 check "strip-private and leak-guard (T2.2, T2.4)" tests/check-leak-guard.sh
 check "segoy init project, project leak check, commit hook (T3.1, T3.2)" tests/check-init-project.sh
+check "commit hook fails closed: crash, timeout, no jq, file names, ways to commit (#58)" tests/check-commit-hook.sh
 check "segoy sync: update, conflict, add, orphan, restore, repo-owned files (T4.1)" tests/check-sync.sh
 check "Segoy's own .claude matches the kit (run: scripts/segoy sync --no-github .)" sh -c "scripts/segoy sync --dry-run --no-github . | grep -q 'up to date'"
 check "segoy doctor --history: old versions and commit messages, no matched text (T4.3)" tests/check-history.sh

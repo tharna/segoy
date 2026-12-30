@@ -159,7 +159,7 @@ Rules:
    - **Skill step in `promote`:** run `leak-guard.sh` with the Roke denylist (`.segoy/denylist.txt`: names, places, private project names) plus the generic patterns over every file it is about to commit, and stop on any hit. This is the only place both lists are present. It has to be a skill step: promotion mounts two repos, and hooks do not run in multi-repo sessions (S2).
    - **CI in every project repo:** `segoy-ci.yml` runs the generic check (secrets, e-mail addresses, tokens) on every PR as a required check, with no model involved.
    - **Gate 1:** the owner reads the promotion PR before merging.
-   - In single-repo **project** runs, the same script also runs as a `PreToolUse` hook on git commit and push, as an extra net (wired by `kit/project`, M3). Never in the brain, which legitimately holds personal data.
+   - In single-repo **project** runs, the same script also runs as a `PreToolUse` hook on git commit (not on push), as an extra net (wired by `kit/project`, M3). It fails closed: a crash, a timeout or a missing `jq` blocks the commit. Never in the brain, which legitimately holds personal data.
    - The script lives at `.claude/scripts/leak-guard.sh`; `strip-private.sh` beside it removes private blocks deterministically before the check.
 5. **Reports come back the same way.** A builder writes what it built and learned into the project repo; Segoy's weekly review reads it there. No builder has a key to the brain.
 6. **Connectors.** Tasks that touch public repos carry no connectors. Roke tasks carry only those explicitly needed (none in v1).

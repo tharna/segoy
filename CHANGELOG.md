@@ -6,6 +6,11 @@ A version that needs more than `segoy sync` has a note in [`migrations/`](migrat
 
 ## Unreleased
 
+### Fixed
+- The commit leak check fails closed (#58): a crash, a timeout, a missing `jq` or a path it cannot follow blocks the commit and says why. It now also sees `git -C`, `git -c`, `git commit -a`, `git add x && git commit`, renamed files and staged content that differs from the disk, and accepts file names with spaces. Run `segoy sync` in project repos; one that changed `.claude/settings.json` gets a conflict to merge by hand. Needs Claude Code 2.1.295 or later.
+- The `segoy-leak-check` workflow checks renamed files and handles any file name (#58).
+- `leak-guard.sh` exits 2 when a pattern cannot be checked, such as an invalid denylist line, instead of passing (#58). Run `segoy sync` in the brain too, and fix any denylist line it names.
+
 ## 0.3.0 - 2026-12-28
 
 ### Added
